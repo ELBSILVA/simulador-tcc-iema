@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Simulador – TCC IEMA 2026</title>
+<link rel="icon" href="logo_iema.png">
+<style>
+:root{--fundo:#16181c;--lado:#1e2126;--linha:#30343b;--tx:#eef0f3;--mu:#9aa1ab;--azul:#0d9ad8;--cor:#0d9ad8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--tx);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+button{font-family:inherit}
+/* ===== painel lateral do apresentador ===== */
+#lado{position:absolute;left:0;top:0;bottom:0;width:300px;background:var(--lado);border-right:1px solid var(--linha);display:flex;flex-direction:column}
+#lado .topo{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:3px solid var(--azul)}
+#lado .topo img{height:38px;background:#fff;border-radius:8px;padding:3px 7px}
+#lado .topo b{font-size:15px;line-height:1.2}#lado .topo small{display:block;color:var(--mu);font-weight:400;font-size:11.5px}
+#lado .rolo{flex:1;overflow-y:auto;padding:10px 12px 14px}
+.tit{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);margin:14px 2px 7px}
+.apps{display:flex;flex-direction:column;gap:6px}
+.apps button{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:3px solid transparent;border-radius:12px;padding:6px 10px;cursor:pointer;opacity:.6}
+.apps button img{height:30px;display:block}.apps button span{font-size:11px;color:#555;font-weight:600}
+.apps button.on{opacity:1;border-color:var(--cor)}.apps button:hover{opacity:1}
+.lista{display:flex;flex-direction:column;gap:4px}
+.lista button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;color:var(--tx);border:1px solid transparent;border-radius:9px;padding:7px 10px;cursor:pointer;font-size:13.5px}
+.lista button:hover{background:#2a2e35}
+.lista button.on{background:var(--cor);color:#fff}
+.lista .sep{font-size:10.5px;color:#6b727d;text-transform:uppercase;letter-spacing:.6px;margin:8px 4px 2px}
+.dica{color:var(--mu);font-size:12.5px;padding:4px 6px}
+#lado .base{border-top:1px solid var(--linha);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+#lado .base .lin{display:flex;gap:6px}
+#lado .base button{flex:1;background:#2a2e35;color:var(--tx);border:1px solid var(--linha);border-radius:9px;padding:8px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+#lado .base button:hover{background:#343942}
+#lado .base #bProj{background:var(--azul);border-color:var(--azul);font-weight:700;font-size:13.5px}
+#lado .base #bProj.ativo{background:#c0392b;border-color:#c0392b}
+#lado .ver{font-size:11px;color:var(--mu);text-align:center}
+/* ===== área do aparelho ===== */
+#palco{position:absolute;left:300px;right:0;top:0;bottom:0}
+.disp{position:absolute;left:50%;top:50%;transform-origin:center center;display:none;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.disp.vis{display:block}
+.tela{position:relative;overflow:hidden;background:#fff}
+.tela iframe{border:0;display:block;background:#fff}
+.cel .moldura{padding:16px;background:#0b0c0e;border-radius:56px;box-shadow:0 0 0 2px #3a3d44,0 30px 80px rgba(0,0,0,.6)}
+.cel .tela{border-radius:40px}
+.cel .sb{height:40px;display:flex;align-items:center;justify-content:space-between;padding:4px 26px 0 34px;background:#7b5cff;color:#fff;font:600 14px "Segoe UI",sans-serif;position:relative}
+.cel .ilha{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:104px;height:26px;background:#0b0c0e;border-radius:14px}
+.cel .ilha:after{content:"";position:absolute;right:12px;top:8px;width:10px;height:10px;border-radius:50%;background:#1f2a44;box-shadow:inset 0 0 0 2px #2c3650}
+.cel .sb .ic{display:flex;gap:6px;align-items:center}
+.cel .sb .bat{width:24px;height:12px;border:2px solid #fff;border-radius:4px;position:relative;padding:1px}.cel .sb .bat i{display:block;height:100%;width:80%;background:#fff;border-radius:1px}
+.cel .sb .bat:after{content:"";position:absolute;right:-5px;top:2px;width:2px;height:4px;background:#fff;border-radius:1px}
+.mon .moldura{padding:18px 18px 26px;background:#0b0c0e;border-radius:18px;box-shadow:0 0 0 2px #3a3d44,0 30px 80px rgba(0,0,0,.6)}
+.mon .pe{width:220px;height:60px;margin:0 auto;background:linear-gradient(#2a2d33,#1a1c20);clip-path:polygon(30% 0,70% 0,85% 100%,15% 100%)}
+.mon .base{width:340px;height:12px;margin:0 auto;background:#2a2d33;border-radius:8px}
+.tab .moldura{padding:26px;background:#0b0c0e;border-radius:36px;box-shadow:0 0 0 2px #3a3d44,0 30px 80px rgba(0,0,0,.6)}
+.tab .tela{border-radius:10px}
+.rot{position:absolute;left:0;right:0;text-align:center;color:var(--mu);font-size:22px;top:-40px;white-space:nowrap}
+/* ===== visão do apresentador (quando a projeção está aberta) ===== */
+#apres{position:absolute;left:300px;right:0;top:0;bottom:0;display:none;padding:18px 20px;gap:16px}
+body.apresentando #apres{display:flex}body.apresentando #palco{display:none}
+#apres .pv{flex:1;min-width:0;display:flex;flex-direction:column;background:#111316;border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+#apres .pvTop{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--linha)}
+#apres .pvTop i{width:9px;height:9px;border-radius:50%;background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.25);animation:pisca 1.4s infinite}
+@keyframes pisca{50%{opacity:.35}}
+#previa{flex:1;position:relative;overflow:hidden}
+#previa .disp{display:block}
+#previa .tela iframe{position:absolute;left:0;bottom:0}
+#previa .tela{cursor:pointer}
+#dir{position:absolute;top:0;right:0;bottom:0;width:360px;padding:18px 16px 18px 0;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+body.proj #dir{display:none}
+#palco{right:360px!important}#apres{right:360px!important}body.proj #palco{right:0!important}
+body:not(.apresentando) #comoProj,body:not(.apresentando) #bTrans{display:none!important}
+#dir .agora{background:#22262c;border:1px solid var(--linha);border-left:8px solid var(--cor);border-radius:14px;padding:14px 16px}
+#dir .agora small{color:var(--mu);text-transform:uppercase;letter-spacing:.8px;font-size:11px;font-weight:700}
+#dir .agora h2{margin:6px 0 2px;font-size:22px;line-height:1.25}#dir .agora p{margin:0;color:#c9ced6;font-size:14.5px}
+#dir .cx{background:#22262c;border:1px solid var(--linha);border-radius:14px;padding:14px 16px}
+#dir .cx h3{margin:0 0 8px;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}
+#dir .fala{font-size:18px;line-height:1.5}
+#dir .crono{margin:6px 0 8px;padding:12px 10px;border-radius:12px;text-align:center;line-height:0}#dir .crono svg{height:52px;width:auto}
+#dir .decor{font-size:14px;color:var(--mu);margin-bottom:10px;text-align:center}#dir .decor b{color:var(--tx);font-size:18px;letter-spacing:1px}
+#dir .dur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}#dir .dur input{width:64px;background:#15171a;color:var(--tx);border:1px solid var(--linha);border-radius:8px;padding:5px 8px;font-size:14px}
+.cr-verde{background:#1f9d55;color:#fff}.cr-amarelo{background:#f1c40f;color:#2a2100}.cr-vermelho{background:#e74c3c;color:#fff}
+.cr-pisca{animation:crpisca .8s steps(2) infinite}@keyframes crpisca{50%{opacity:.25}}
+#cronoP{display:none;position:fixed;bottom:18px;left:18px;z-index:60;gap:12px;align-items:stretch}
+body.proj #cronoP.vis{display:flex}
+#cronoP .rel{padding:12px 16px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);line-height:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+#cronoP .rel small{font:700 11px/1 "Segoe UI",sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+#cronoP svg{height:56px;width:auto;display:block}
+#cronoP .dec{background:#111316;color:#5cc8ff;border:1px solid #2a2e35}
+#dir .cx button{background:#2a2e35;color:var(--tx);border:1px solid var(--linha);border-radius:9px;padding:7px 10px;cursor:pointer;margin-right:4px}
+#dir .aviso{color:var(--mu);font-size:12.5px;line-height:1.5}
+/* ===== janela da plateia (2ª tela): só o aparelho ===== */
+body.proj #lado,body.proj #apres{display:none}
+body.proj #palco{left:0}
+body.proj .rot{display:none}
+#cortina{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,11,13,.92);align-items:center;justify-content:center;text-align:center;cursor:pointer}
+#cortina div{max-width:620px;font-size:20px;line-height:1.5}#cortina b{color:#5cc8ff}
+body.proj #cortina.vis{display:flex}
+/* abertura: logo do IEMA em cima e as logos dos 3 projetos lado a lado */
+#abertura{position:fixed;top:0;bottom:0;right:360px;left:300px;z-index:47;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6vh;background:radial-gradient(circle at 50% 35%,#ffffff,#eef1f5);transition:opacity .9s ease}
+body.geral #abertura{display:flex}#abertura.saindo{opacity:0}
+body.proj #abertura{left:0;right:0}
+@media (max-width:1100px){body:not(.proj) #abertura{right:280px}}
+#abertura .ie{height:16vh;max-width:40vw;object-fit:contain}
+#abertura .tri{display:flex;align-items:center;justify-content:center;width:92%;max-width:1500px}
+#abertura .tri .lg{flex:1;display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:0 2.2vw;border:0;background:none;cursor:pointer;border-radius:18px;transition:transform .2s,background .2s}
+body:not(.proj) #abertura .tri .lg:hover{background:rgba(13,154,216,.08);transform:translateY(-4px)}
+body.proj #abertura .tri .lg{cursor:default}
+#abertura .tri .lg img{width:100%;max-height:15vh;object-fit:contain}
+#abertura .tri .lg span{font:600 1.9vh "Segoe UI",sans-serif;color:#5b6270}
+#abertura .tri i{width:2px;align-self:stretch;background:#d3d8df;margin:1vh 0}
+#abertura .rod{font:600 2.1vh "Segoe UI",sans-serif;color:#5b6270;text-align:center;line-height:1.5}#abertura .rod b{color:#22252b;font-size:2.6vh}
+#abertura .faixa{position:absolute;bottom:0;left:0;right:0;height:1.2vh;background:linear-gradient(90deg,#3a3a3c 33%,#0d9ad8 33% 66%,#ee2d3d 66%)}
+body.apresentando #abertura{display:none!important}
+.pvGeral{position:absolute;inset:44px 10px 10px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#fff;border-radius:10px;z-index:4;color:#22252b;font-size:14px;text-align:center}
+.pvGeral .tri{display:flex;gap:14px;align-items:center}.pvGeral .tri img{height:46px}
+body.apresentando.geral .pvGeral{display:flex}
+#bAbert{width:100%;margin-top:4px;background:#2a2e35;color:var(--tx);border:1px solid var(--linha);border-radius:10px;padding:8px;cursor:pointer;font-size:13px}
+#bAbert.on{background:var(--azul);border-color:var(--azul)}
+/* capa com a logo (antes de iniciar o tempo) */
+#capa{display:none;position:fixed;inset:0;z-index:45;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:radial-gradient(circle at 50% 40%,#ffffff,#eef1f5);transition:opacity .9s ease,transform .9s ease}
+#capa.saindo{opacity:0;transform:scale(1.04)}
+body.proj #palco{transition:opacity .8s ease}body.proj.comCapa #palco{opacity:0}
+body.proj #capa.vis{display:flex}
+#capa .lg{max-width:62vw;max-height:38vh}
+#capa .ie{position:absolute;top:4vh;left:4vw;height:9vh}
+#capa .gp{font:600 2.6vh "Segoe UI",sans-serif;color:#5b6270;letter-spacing:.5px;text-align:center}
+#capa .gp b{display:block;font-size:4vh;color:#22252b;margin-bottom:.8vh}
+#capa .fx{position:absolute;bottom:0;left:0;right:0;height:1.4vh;background:var(--cor)}
+.pvCapa{position:absolute;inset:44px 10px 10px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(255,255,255,.96);border-radius:10px;z-index:3;color:#22252b;font-size:14px;text-align:center}
+.pvCapa img{max-width:60%;max-height:40%}
+body.capa .pvCapa{display:flex}
+#relGrande{position:absolute;inset:44px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;background:#111316;z-index:6;text-align:center;padding:20px}
+body.apresentando.capa #relGrande,body.apresentando.geral #relGrande{display:flex}
+#relGrande .q{padding:3vh 4vw;border-radius:26px;line-height:0}
+#relGrande .q svg{height:22vh;width:auto;max-width:100%}
+#relGrande .rr{font:700 13px "Segoe UI",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9aa1ab}
+#relGrande .dec{font:600 2.6vh "Segoe UI",sans-serif;color:#c9ced6}#relGrande .dec b{font-size:3.6vh;color:#fff;letter-spacing:2px}
+#relGrande .info{font-size:15px;color:#9aa1ab;max-width:640px;line-height:1.5}#relGrande .info b{color:#eef0f3}
+#bTrans{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;cursor:pointer;font-weight:700;font-size:15px;background:#1f9d55;color:#fff}
+#bTrans.voltar{background:#3a3f47}
+.pv{position:relative}
+#aviso{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:9;background:#fff3c4;color:#3a2a00;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#aviso a{color:#0b6fa0;font-weight:700}#aviso button{margin-left:10px;border:0;background:transparent;cursor:pointer;font-size:16px}
+@media (max-width:1100px){#dir{width:280px}#palco,#apres{right:280px!important}}
+@media (max-width:820px){#lado{width:240px}#palco,#apres{left:240px}}
+/* A tela principal conserva o aplicativo real; a plateia recebe apenas imagens do DOM. */
+body.apresentando #apres{display:none!important}body.apresentando #palco{display:block!important}
+body.apresentando.geral #abertura{display:flex!important}
+body.proj #palco{right:0!important;left:0!important}
+body.proj #palco iframe{pointer-events:none!important}
+body.proj #palco .tela{cursor:default}
+body.proj #palco .disp{transition:none!important}
+/* Painel de apresentação — hierarquia, espaçamento e controles previsíveis */
+:root{--fundo:#11151c;--lado:#171d27;--linha:#303b4b;--tx:#edf2f8;--mu:#a4b1c2;--azul:#3179df}
+#lado{width:310px}#palco,#apres{left:310px}#dir{width:315px}#palco,#apres{right:315px!important}#abertura{left:310px;right:315px}
+#lado .topo{padding:17px 15px;gap:12px;border-bottom:1px solid var(--linha)}#lado .topo img{height:42px}#lado .topo b{font-size:17px}#lado .topo small{font-size:11px;margin-top:4px;line-height:1.35}
+#lado .rolo{padding:12px 14px 18px;scrollbar-width:thin}.etapa{padding:0 0 15px;margin-bottom:13px;border-bottom:1px solid var(--linha)}.etapa:last-child{border:0;margin-bottom:0}
+#lado .tit{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#c7d3e3;font-size:11px;letter-spacing:.8px}#lado .tit>span:first-child{display:grid;place-items:center;border:1px solid #48576c;border-radius:7px;width:25px;height:23px;color:#a4c8ff;font-size:11px;flex:none}
+#bAbert{margin:0 0 8px;padding:10px 12px;text-align:left;border-radius:9px;font-weight:600;background:#222b39}#bAbert.on{background:#273e62;border-color:#6097ec}
+.apps{gap:7px}.apps button{justify-content:flex-start;background:#222b39;opacity:1;border:1px solid #354355;padding:9px 10px;min-height:53px;text-align:left;color:var(--tx)}.apps button img{width:66px;height:34px;object-fit:contain;background:white;border-radius:6px;padding:3px}.apps button b{font-size:13px;display:block}.apps button small{display:block;font-size:10.5px;color:var(--mu);margin-top:3px}.apps button.on{border:1px solid #8cb7ff;background:#293b56;box-shadow:inset 3px 0 #8cb7ff}.apps button:hover{background:#2b3748}
+#projStatus{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:11.5px;padding:2px 0 10px}#projStatus i{width:8px;height:8px;border-radius:50%;background:#687485;flex:none}#projStatus.live i{background:#4ed2a0;box-shadow:0 0 0 3px #4ed2a020}
+#lado .acao{display:block;width:100%;padding:10px 11px;border:1px solid #43536a;border-radius:9px;background:#253142;color:var(--tx);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;margin:0 0 6px;white-space:normal}#lado .acao.prim{background:#3179df;border-color:#3179df;color:white}#lado .acao:hover:not(:disabled){filter:brightness(1.15)}#lado .acao:disabled{opacity:.4;cursor:default}#lado #bProj.ativo{background:#462c35;border-color:#86525c;color:#ffd8dd}#lado #bTrans{display:block!important;margin:0;background:#253142;font-size:12.5px;padding:10px 11px;font-weight:600}#lado #bTrans.voltar{background:#263e36;border-color:#487867}
+#lado .lista button{min-height:37px;padding:8px 10px;color:#d7e0eb;font-size:12.5px;border-radius:8px}#lado .lista button.on{background:#334866;color:#fff;border:1px solid #6587b8}#lado .lista button:hover{background:#293748}#lado .lista .dica{font-size:12px;line-height:1.5}#lado .base{padding:10px 14px;background:#171d27}#lado .base .ver{font-size:10px;line-height:1.4}
+#dir{padding:15px 14px 15px 0;gap:10px}#dir .agora,#dir .cx{background:#1b2330;border:1px solid #303b4b;border-radius:12px;padding:14px}#dir .agora{border-left:4px solid #6097ec}#dir .agora h2{font-size:19px}#dir .agora p{font-size:12px;color:var(--mu)}#dir .fala{font-size:14px;line-height:1.6}#dir .cx button{padding:9px 10px;margin-right:2px;font-size:12px}#dir .cx summary{cursor:pointer;color:#c7d3e3;font-weight:600;font-size:12px}#dir .cx p{font-size:12px;color:var(--mu);line-height:1.6}#dir .crono{padding:13px 8px}#dir .crono svg{height:45px}
+body.proj #palco{left:0;right:0!important}body.proj #abertura{left:0;right:0}
+@media(max-width:1100px){#lado{width:260px}#dir{width:255px}#palco,#apres{left:260px;right:255px!important}#abertura{left:260px;right:255px}}@media(max-width:820px){#lado{width:230px}#dir{width:210px}#palco,#apres{left:230px;right:210px!important}#abertura{left:230px;right:210px}}
+body.proj #palco{left:0!important;right:0!important}body.proj #abertura{left:0!important;right:0!important}
+/* Menu em acordeão: somente uma etapa aberta. */
+#lado .etapa{padding:0;margin:0 0 9px;border:1px solid #354355;border-radius:11px;overflow:hidden;background:#1c2532}
+#lado .etapaHead{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:0;color:#edf2f8;padding:12px 10px;cursor:pointer}
+#lado .etapaHead:hover{background:#28374a}#lado .etapaHead[aria-expanded="true"]{background:#293b56}
+#lado .etapaHead .num{flex:none;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#344661;color:#b6d3ff;font-size:11px;font-weight:700}
+#lado .etapaNome{flex:1;min-width:0;font-size:13px;font-weight:650}#lado .etapaNome small{display:block;font-weight:400;color:#a4b1c2;font-size:10.5px;line-height:1.4;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lado .chev{font-size:23px;line-height:1;color:#a4b1c2;transition:transform .15s}#lado .etapaHead[aria-expanded="true"] .chev{transform:rotate(90deg)}
+#lado .etapaBody{padding:9px 10px 11px}#lado .etapaBody[hidden]{display:none!important}
+#lado #bAbert{margin-bottom:14px;font-size:12px}#lado .atalhosProj{display:flex;gap:6px;margin-bottom:3px}#lado .atalhosProj button{flex:1;padding:8px 5px;border:1px solid #43536a;background:#253142;color:#edf2f8;border-radius:8px;font-size:11px;cursor:pointer}#lado .atalhosProj button:disabled{opacity:.4;cursor:default}
+#lado .orientacaoLabel{font-size:11px;font-weight:650;color:#c7d3e3;margin:12px 0 6px}
+#lado .orientacaoGrupo{display:flex;gap:3px;border:1px solid #43536a;background:#171d27;padding:3px;border-radius:9px}
+#lado .orientacaoGrupo button{flex:1;min-width:0;padding:9px 3px;border:0;border-radius:6px;background:transparent;color:#bdc9d9;font-size:11px;font-weight:600;cursor:pointer}
+#lado .orientacaoGrupo button.on{background:#3179df;color:#fff}#lado .orientacaoGrupo button:hover:not(.on){background:#293748}
+#lado .orientacaoAjuda{font-size:10px;line-height:1.4;color:#a4b1c2;margin:6px 0 12px}
+/* Controles permanentes abaixo do aparelho, exclusivos do apresentador. */
+body:not(.proj) #palco,body:not(.proj) #abertura{bottom:84px!important}
+#barraDemonstracao{position:fixed;bottom:0;left:310px;right:315px;height:84px;z-index:49;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;background:#1b2330;border-top:1px solid #43536a;color:#edf2f8}
+body.proj #barraDemonstracao{display:none!important}
+.barraEstado{flex:1;min-width:0}.barraEstado small{display:block;font-size:9px;letter-spacing:.8px;color:#a4b1c2}.barraEstado strong{display:block;margin-top:5px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#barraDemonstracao button{cursor:pointer;border:1px solid #43536a;background:#253142;color:#edf2f8;border-radius:8px;padding:10px;font-size:12px;font-weight:650;white-space:nowrap}
+#barraDemonstracao button:disabled{opacity:.4;cursor:default}#barraDemonstracao #bDemoProjeto{background:#3179df;border-color:#3179df;color:#fff}#barraDemonstracao #bDemoProjeto.prim{background:#263e36;border-color:#487867}
+.barraOrientacao{flex:none}.barraOrientacao>span{display:block;font-size:10px;color:#a4b1c2;margin-bottom:5px}.barraOrientacao>div{display:flex;gap:4px}.barraOrientacao button.on{background:#3179df!important;border-color:#3179df!important;color:white!important}
+@media(max-width:1100px){#barraDemonstracao{left:260px;right:255px;gap:6px;padding:8px}.barraEstado{display:none}#barraDemonstracao button{padding:8px 6px;font-size:11px}}
+@media(max-width:820px){#barraDemonstracao{left:230px;right:210px;flex-wrap:wrap;height:96px}body:not(.proj) #palco,body:not(.proj) #abertura{bottom:96px!important}}
+/* Barra com dois grupos simétricos e botões independentes. */
+#barraDemonstracao{display:grid;grid-template-columns:repeat(2,minmax(0,240px));align-items:center;justify-content:center;gap:12px;padding:8px 12px;height:84px}
+#barraDemonstracao .barraGrupo{min-width:0;display:grid;grid-template-rows:14px 36px;gap:5px}
+#barraDemonstracao .barraGrupo>span{font-size:11px;line-height:14px;color:#a4b1c2;text-align:left}
+#barraDemonstracao .barraBotoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#barraDemonstracao .barraBotoes button{display:flex;align-items:center;justify-content:center;width:100%;height:36px;min-width:0;padding:0 5px;font-size:12px;line-height:1;border:1px solid #43536a;background:#253142;color:#edf2f8;border-radius:8px}
+#barraDemonstracao #bDemoProjeto{background:#253142;border-color:#43536a}
+#barraDemonstracao #bDemoProjeto.prim,#barraDemonstracao #bCapaProjeto.prim,#barraDemonstracao button.on{background:#3179df;border-color:#3179df;color:white}
+@media(max-width:1100px){#barraDemonstracao{gap:8px;padding:8px}#barraDemonstracao .barraBotoes button{font-size:11px}}
+@media(max-width:820px){#barraDemonstracao{height:132px;grid-template-columns:minmax(0,300px);gap:5px}body:not(.proj) #palco,body:not(.proj) #abertura{bottom:132px!important}}
+#barraDemonstracao{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.55fr);gap:10px}
+#barraDemonstracao .barraConexao .barraBotoes{grid-template-columns:1fr}
+@media(max-width:1100px){#barraDemonstracao{gap:5px;padding:7px 5px}#barraDemonstracao .barraBotoes button{font-size:10.5px;padding:0 2px}}
+@media(max-width:820px){#barraDemonstracao{height:184px;grid-template-columns:minmax(0,300px);gap:4px}body:not(.proj) #palco,body:not(.proj) #abertura{bottom:184px!important}}
+/* Projeção em formato real, sem girar textos, aparelhos ou logotipos. */
+body.proj{background:#090b0e}
+body.proj #palco,body.proj #abertura,body.proj #capa{
+ position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ width:var(--projW,100vw)!important;height:var(--projH,100vh)!important;
+ transform:translate(-50%,-50%) rotate(var(--projGiro,0deg))!important;transform-origin:center center!important;overflow:hidden;
+}
+body.proj #palco{background:#11151c}
+body.proj #abertura,body.proj #capa{container-type:size}
+body.proj #abertura{gap:5cqh;padding:5cqh 4cqw}
+body.proj #abertura .ie{height:16cqh;max-width:72cqw;object-fit:contain}
+body.proj #abertura .tri{width:94%;max-width:none}
+body.proj #abertura .tri .lg{min-width:0;padding:0 2cqw;gap:1.5cqh}
+body.proj #abertura .tri .lg img{width:100%;max-height:19cqh;object-fit:contain}
+body.proj #abertura .tri .lg span{font-size:2.5cqh;text-align:center}
+body.proj #abertura .rod{font-size:2.5cqh;text-align:center}body.proj #abertura .rod b{font-size:3.4cqh}
+body.proj[data-orientacao="retrato"] #abertura{gap:3cqh}
+body.proj[data-orientacao="retrato"] #abertura .ie{height:11cqh}
+body.proj[data-orientacao="retrato"] #abertura .tri{flex-direction:column;gap:2.4cqh;height:59cqh}
+body.proj[data-orientacao="retrato"] #abertura .tri .lg{width:94%;flex:1;min-height:0;justify-content:center;gap:1cqh}
+body.proj[data-orientacao="retrato"] #abertura .tri .lg img{width:78%;height:11cqh;max-height:11cqh}
+body.proj[data-orientacao="retrato"] #abertura .tri .lg span{font-size:2cqh}
+body.proj[data-orientacao="retrato"] #abertura .tri i{width:65%;height:1px;align-self:center;flex:none;margin:0}
+body.proj[data-orientacao="retrato"] #abertura .rod{font-size:1.8cqh}body.proj[data-orientacao="retrato"] #abertura .rod b{font-size:2.8cqh}
+body.proj #capa{gap:4cqh;padding:5cqh 6cqw}
+body.proj #capa .ie{top:4cqh;left:5cqw;height:9cqh;max-width:40cqw;object-fit:contain}
+body.proj #capa .lg{max-width:80cqw;max-height:38cqh;object-fit:contain}
+body.proj #capa .gp{font-size:2.8cqh;text-align:center;max-width:90cqw}
+body.proj #capa .gp b{font-size:4cqh;margin-bottom:1cqh}
+body.proj[data-orientacao="retrato"] #capa .ie{height:8cqh;max-width:55cqw}
+body.proj[data-orientacao="retrato"] #capa .lg{max-width:86cqw;max-height:28cqh}
+body.proj[data-orientacao="retrato"] #capa .gp{font-size:2cqh}
+body.proj[data-orientacao="retrato"] #capa .gp b{font-size:3cqh}
+/* A orientação gira o palco inteiro, inclusive a capa e a abertura. */
+body.proj #cronoP{position:fixed;left:50%;top:50%;bottom:auto;right:auto;width:var(--projW,100vw);height:var(--projH,100vh);transform:translate(-50%,-50%) rotate(var(--projGiro,0deg));transform-origin:center;align-items:flex-end;justify-content:flex-start;padding:18px;pointer-events:none}
+body.proj #cronoP .rel{flex:none}
+body.proj #capa.saindo{opacity:0}
+#ajudaCheia{display:none}body.proj #ajudaCheia:not([hidden]){display:block;position:fixed;right:12px;top:12px;z-index:10000;padding:9px 14px;border:1px solid #7188ac;border-radius:8px;background:#253142;color:#fff;font:600 12px Segoe UI,Arial;cursor:pointer}body.proj:fullscreen #ajudaCheia{display:none!important}
+body.proj #ajudaCheia:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,13,19,.88);padding:24px;border:0;border-radius:0;z-index:10000;cursor:default}
+body.proj #ajudaCheia[hidden]{display:none!important}
+#ajudaCheia .fsCard{width:min(460px,94vw);padding:32px;background:#1b2330;border:1px solid #43536a;border-radius:16px;text-align:center;color:#fff}
+#ajudaCheia strong{display:block;font-size:22px}#ajudaCheia p{font-size:15px;line-height:1.5;color:#c9d2df;margin:16px 0 22px}#ajudaCheia button{width:100%;padding:16px;border:0;border-radius:9px;background:#3179df;color:white;font-size:16px;font-weight:700;cursor:pointer}#ajudaCheia small{display:block;margin-top:16px;color:#a4b1c2;font-size:12px}
+/* Tela cheia independente na janela do apresentador. */
+#topoProt{position:fixed;top:0;left:310px;right:315px;height:46px;display:flex;align-items:center;justify-content:center;background:#1b2330;border-bottom:1px solid #43536a;z-index:48;padding:5px;box-sizing:border-box}
+#topoProt button{font:600 13px Segoe UI,Arial;color:#fff;background:#3179df;border:1px solid #477ec5;border-radius:7px;padding:7px 16px;cursor:pointer;user-select:none}
+#topoProt button:disabled{opacity:.4;cursor:default}
+#bVoltarMenu{display:none}
+body:not(.proj) #palco,body:not(.proj) #abertura{top:46px!important}
+body.proj #topoProt{display:none!important}
+body.principalCheia #lado,body.principalCheia #dir,body.principalCheia #barraDemonstracao,body.principalCheia #abertura,body.principalCheia #apres{display:none!important}
+body.principalCheia #topoProt{left:0!important;right:0!important}
+body.principalCheia #palco{left:0!important;right:0!important;bottom:0!important;top:46px!important;display:block!important}
+body.principalCheia #bCheiaPrincipal{display:none}body.principalCheia #bVoltarMenu{display:inline-block}
+@media(max-width:1100px){#topoProt{left:260px;right:255px}}
+@media(max-width:820px){#topoProt{left:230px;right:210px}}
+/* Apoio privado ao apresentador, sem interferir no espelho. */
+#guiaRapido,#guiaDetalhe{display:none}
+body.principalCheia #guiaRapido,body.principalCheia #guiaDetalhe{display:block;position:fixed;z-index:48;background:#1b2330;color:#eaf0f8;padding:14px;box-sizing:border-box;overflow:auto;border:1px solid #43536a;border-radius:10px}
+#guiaRapido h3,#guiaDetalhe h3{font-size:15px;margin:0 0 10px;color:#a7c8ff}
+#guiaRapido h4,#guiaDetalhe h4{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#9eafc5;margin:10px 0 6px}
+#guiaPerfis,#guiaTelas{display:flex;flex-wrap:wrap;gap:5px}
+#guiaRapido h4{flex-basis:100%}
+#guiaRapido button{font:600 12px Segoe UI,Arial;cursor:pointer;background:#253142;color:#eaf0f8;border:1px solid #43536a;border-radius:7px;padding:8px 10px;user-select:none;text-align:left}
+#guiaRapido button.on{background:#3179df;border-color:#3179df;color:white}
+#guiaTitulo{font-size:17px;font-weight:700;color:white}
+#guiaDetalhe p{font-size:14px;line-height:1.45;color:#d5deeb;margin:8px 0}
+body.principalCheia[data-guia="cel"] #guiaRapido{left:10px;top:54px;bottom:10px;width:clamp(205px,25vw,340px)}
+body.principalCheia[data-guia="cel"] #guiaDetalhe{right:10px;top:54px;bottom:10px;width:clamp(205px,25vw,340px)}
+body.principalCheia[data-guia="cel"] #palco{left:calc(clamp(205px,25vw,340px) + 20px)!important;right:calc(clamp(205px,25vw,340px) + 20px)!important}
+body.principalCheia[data-guia="pc"] #palco{bottom:clamp(190px,30vh,285px)!important}
+body.principalCheia[data-guia="pc"] #guiaRapido{left:10px;bottom:10px;width:60%;height:calc(clamp(190px,30vh,285px) - 20px)}
+body.principalCheia[data-guia="pc"] #guiaDetalhe{right:10px;bottom:10px;width:calc(40% - 30px);height:calc(clamp(190px,30vh,285px) - 20px)}
+@media(max-width:800px){body.principalCheia[data-guia="cel"] #palco{left:0!important;right:0!important;bottom:230px!important}body.principalCheia[data-guia="cel"] #guiaRapido{left:6px;top:auto;bottom:6px;width:54%;height:218px}body.principalCheia[data-guia="cel"] #guiaDetalhe{right:6px;top:auto;bottom:6px;width:calc(46% - 18px);height:218px}}
+/* Um único botão controla os dois painéis de apoio. */
+#bGuiaToggle{display:none}
+body.principalCheia #topoProt{gap:10px}
+body.principalCheia #bGuiaToggle{display:inline-block}
+body.principalCheia:not(.guiaAberto) #guiaRapido{display:none!important}
+body.principalCheia:not(.guiaAberto):not(.colaAberta) #palco{left:0!important;right:0!important;bottom:0!important;top:46px!important}
+body.principalCheia.guiaAberto #bGuiaToggle{background:#344155;border-color:#64748b}
+/* Navegação e cola independentes, ambas recolhíveis. */
+#bColaToggle{display:none}
+body.principalCheia #bColaToggle{display:inline-block}
+body.principalCheia #guiaRapido{display:none!important}
+body.principalCheia #guiaDetalhe{display:none!important}
+body.principalCheia.guiaAberto #guiaRapido{display:block!important}
+body.principalCheia.colaAberta #guiaDetalhe{display:block!important}
+body.principalCheia.colaAberta #bColaToggle{background:#344155;border-color:#64748b}
+body.principalCheia[data-guia="cel"] #palco{left:0!important;right:0!important;bottom:0!important}
+body.principalCheia[data-guia="cel"].guiaAberto #palco{left:calc(clamp(205px,25vw,340px) + 20px)!important}
+body.principalCheia[data-guia="cel"].colaAberta #palco{right:calc(clamp(205px,25vw,340px) + 20px)!important}
+body.principalCheia[data-guia="pc"] #palco{bottom:0!important}
+body.principalCheia[data-guia="pc"].guiaAberto #palco,body.principalCheia[data-guia="pc"].colaAberta #palco{bottom:clamp(190px,30vh,285px)!important}
+body.principalCheia[data-guia="pc"].colaAberta:not(.guiaAberto) #guiaDetalhe,body.principalCheia[data-guia="pc"].guiaAberto:not(.colaAberta) #guiaRapido{left:10px;right:10px;width:auto}
+@media(max-width:800px){body.principalCheia[data-guia="cel"].guiaAberto #palco,body.principalCheia[data-guia="cel"].colaAberta #palco{left:0!important;right:0!important;bottom:230px!important}body.principalCheia[data-guia="cel"].colaAberta:not(.guiaAberto) #guiaDetalhe,body.principalCheia[data-guia="cel"].guiaAberto:not(.colaAberta) #guiaRapido{left:6px;right:6px;width:auto}#topoProt button{font-size:11px;padding:6px 8px}}
+/* Cola horizontal de ponta a ponta no pé do monitor. */
+body.principalCheia[data-guia="pc"].colaAberta #guiaDetalhe{left:10px;right:10px;width:auto;bottom:8px;height:clamp(104px,16vh,155px);display:grid!important;grid-template-columns:minmax(140px,22%) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;row-gap:3px;padding:10px 14px;align-content:start}
+body.principalCheia[data-guia="pc"] #guiaDetalhe h3{grid-column:1;grid-row:1;margin:0;font-size:12px}
+body.principalCheia[data-guia="pc"] #guiaTitulo{grid-column:1;grid-row:2;font-size:15px}
+body.principalCheia[data-guia="pc"] #guiaTexto{grid-column:2;grid-row:1;margin:0;font-size:14px}
+body.principalCheia[data-guia="pc"] #guiaDetalhe h4{display:none}
+body.principalCheia[data-guia="pc"] #guiaAcao{grid-column:2;grid-row:2;margin:0;font-size:13px;color:#a7c8ff}
+body.principalCheia[data-guia="pc"].colaAberta:not(.guiaAberto) #palco{bottom:calc(clamp(104px,16vh,155px) + 16px)!important}
+body.principalCheia[data-guia="pc"].guiaAberto.colaAberta #guiaRapido{left:10px;right:10px;width:auto;bottom:calc(clamp(104px,16vh,155px) + 16px);height:clamp(105px,17vh,170px)}
+body.principalCheia[data-guia="pc"].guiaAberto.colaAberta #palco{bottom:calc(clamp(104px,16vh,155px) + clamp(105px,17vh,170px) + 24px)!important}
+#guiaProximos{border-top:1px solid #43536a;margin-top:10px;padding-top:5px}
+#guiaProximos h4{display:block!important;color:#a7c8ff;margin:4px 0}
+#guiaPassos{margin:5px 0;padding-left:20px;font-size:13px;line-height:1.5;color:#eaf0f8}
+body.principalCheia[data-guia="pc"].colaAberta #guiaDetalhe{height:clamp(142px,22vh,210px);grid-template-columns:minmax(120px,20%) minmax(0,1fr) minmax(180px,32%);grid-template-rows:auto 1fr}
+body.principalCheia[data-guia="pc"] #guiaProximos{grid-column:3;grid-row:1 / 3;border-top:0;border-left:1px solid #43536a;margin:0;padding:0 0 0 12px;min-width:0}
+body.principalCheia[data-guia="pc"].colaAberta:not(.guiaAberto) #palco{bottom:calc(clamp(142px,22vh,210px) + 16px)!important}
+body.principalCheia[data-guia="pc"].guiaAberto.colaAberta #guiaRapido{bottom:calc(clamp(142px,22vh,210px) + 16px)}
+body.principalCheia[data-guia="pc"].guiaAberto.colaAberta #palco{bottom:calc(clamp(142px,22vh,210px) + clamp(105px,17vh,170px) + 24px)!important}
+/* Estado independente e explícito: ocultar botões nunca oculta a cola. */
+body.principalCheia:not(.colaAberta) #guiaDetalhe{display:none!important}
+body.principalCheia.colaAberta[data-guia="cel"] #guiaDetalhe{display:block!important}
+body.principalCheia.colaAberta[data-guia="pc"] #guiaDetalhe{display:grid!important}
+body.principalCheia[data-guia="pc"] #guiaDetalhe>h4{display:block;grid-column:2;grid-row:2;margin:2px 0;color:#a7c8ff}
+body.principalCheia[data-guia="pc"].colaAberta #guiaDetalhe{grid-template-rows:auto auto 1fr}
+body.principalCheia[data-guia="pc"] #guiaAcao{grid-row:3}
+body.principalCheia[data-guia="pc"] #guiaProximos{grid-row:1 / 4}
+body.principalCheia[data-guia="cel"]:not(.guiaAberto).colaAberta #palco{left:0!important;right:calc(clamp(205px,25vw,340px) + 20px)!important}
+body.principalCheia[data-guia="cel"].guiaAberto:not(.colaAberta) #palco{left:calc(clamp(205px,25vw,340px) + 20px)!important;right:0!important}
+@media(max-width:800px){body.principalCheia[data-guia="cel"]:not(.guiaAberto).colaAberta #palco,body.principalCheia[data-guia="cel"].guiaAberto:not(.colaAberta) #palco{left:0!important;right:0!important;bottom:230px!important}}
+#guiaPassos{list-style:none;padding:0;margin:5px 0;display:grid;gap:5px}
+#guiaPassos .passoBtn{width:100%;display:block;text-align:left;cursor:pointer;background:#253950;color:#eaf3ff;border:1px solid #506f96;border-radius:6px;font:600 12px/1.3 Segoe UI,Arial;padding:7px 9px;user-select:none;white-space:normal}
+#guiaPassos .passoBtn:hover,#guiaPassos .passoBtn:focus-visible{background:#3179df;color:#fff;outline-offset:2px}
+body.principalCheia[data-guia="pc"] #guiaProximos{overflow:auto}
+#bCatalogoTopo{display:inline-block;margin-left:6px}body.proj #bCatalogoTopo,body.proj #catalogoFun,body.proj #colaCatalogo{display:none!important}
+#catalogoFun[hidden],#colaCatalogo[hidden]{display:none!important}
+#catalogoFun{position:fixed;z-index:100;top:54px;bottom:12px;left:50%;transform:translateX(-50%);width:min(760px,92vw);background:#1b2330;color:#edf2f8;border:1px solid #526783;border-radius:12px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 45px #0008}
+#catalogoFun header{display:flex;align-items:center;justify-content:space-between;font-size:18px}#catalogoProjeto{font-size:13px;color:#a7c8ff}
+.buscaFun{display:flex;gap:8px}.buscaFun input{flex:1;min-width:0;background:#101722;border:1px solid #526783;border-radius:7px;padding:12px;color:white;font:14px Segoe UI,Arial}
+#catalogoFun button,#colaCatalogo button{background:#253950;border:1px solid #506f96;color:white;border-radius:7px;padding:10px;cursor:pointer;font:600 13px Segoe UI,Arial;text-align:left}
+#catalogoFun button:hover{background:#3179df}#catalogoLista{overflow:auto;display:grid;gap:6px;align-content:start}
+#colaCatalogo{position:fixed;z-index:49;right:12px;top:60px;width:290px;max-width:90vw;background:#1b2330;color:white;border:1px solid #506f96;border-radius:10px;padding:14px;box-shadow:0 6px 24px #0008;font:14px/1.5 Segoe UI,Arial}
+#colaCatalogo button{float:right;padding:3px 8px}#colaCatalogo strong{display:block;color:#a7c8ff;padding-right:25px}#colaCatalogo p{margin:10px 0 0}
+#catalogoLista .resultadoFun{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}#catalogoLista .resultadoFun strong{flex:1;min-width:0}#catalogoLista .resultadoFun span{flex-basis:100%;font-size:12px;font-weight:400;line-height:1.4;color:#cbd6e6}#catalogoLista .melhorFun{font-size:10px;color:#a7c8ff;font-weight:600}#catalogoLista .resultadoFun:first-child:has(.melhorFun){border-color:#77aaff;background:#29446a}
+/* Interface responsiva do apresentador: painéis recolhíveis em telas compactas. */
+#bMenuMovel,#bInfoMovel{display:none}
+@media(max-width:1000px){
+body:not(.proj):not(.principalCheia) #lado,body:not(.proj):not(.principalCheia) #dir{display:none;position:fixed;top:0;bottom:0;width:min(330px,90vw);z-index:90;background:#171d27;padding:12px;overflow:auto;box-shadow:0 0 35px #0009}
+body:not(.proj):not(.principalCheia).movelMenu #lado{display:flex}
+body:not(.proj):not(.principalCheia).movelInfo #dir{display:flex}
+body:not(.proj):not(.principalCheia) #palco,body:not(.proj):not(.principalCheia) #abertura,body:not(.proj):not(.principalCheia) #apres{left:0!important;right:0!important;top:54px!important;bottom:82px!important}
+body:not(.proj):not(.principalCheia) #topoProt{left:0;right:0;height:54px;gap:4px;padding:5px;overflow-x:auto;justify-content:flex-start}
+body:not(.proj):not(.principalCheia) #bMenuMovel,body:not(.proj):not(.principalCheia) #bInfoMovel{display:inline-block;flex:none}
+body:not(.proj) #topoProt button{white-space:nowrap;font-size:11px;padding:8px;flex:none}
+body:not(.proj):not(.principalCheia) #barraDemonstracao{left:0;right:0;height:82px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr);gap:5px;padding:6px}
+#barraDemonstracao .barraBotoes button{font-size:10px}
+#lado .topo{padding:10px}
+#fecharPainelMovel{display:block!important}
+#dir #fecharInfoMovel{display:block!important}
+body:not(.proj) #catalogoFun{top:8px;bottom:8px;width:96vw;padding:12px}
+body:not(.proj) #colaCatalogo{top:auto;bottom:90px;right:8px;max-width:calc(100vw - 16px)}
+body.principalCheia #topoProt{height:54px;justify-content:flex-start;overflow-x:auto;gap:4px}
+body.principalCheia #palco{top:54px!important;left:0!important;right:0!important;bottom:0!important}
+body.principalCheia.colaAberta #palco,body.principalCheia.guiaAberto #palco{bottom:clamp(130px,30dvh,240px)!important}
+body.principalCheia.colaAberta.guiaAberto #palco{bottom:clamp(170px,39dvh,320px)!important}
+body.principalCheia #guiaRapido,body.principalCheia #guiaDetalhe{top:auto!important;bottom:6px!important;height:calc(clamp(130px,30dvh,240px) - 12px)!important;left:6px!important;right:6px!important;width:auto!important;display:none!important}
+body.principalCheia.guiaAberto #guiaRapido{display:block!important}
+body.principalCheia.colaAberta #guiaDetalhe{display:block!important}
+body.principalCheia.guiaAberto.colaAberta #guiaRapido{bottom:calc(clamp(130px,30dvh,240px) + 4px)!important;height:calc(clamp(170px,39dvh,320px) - clamp(130px,30dvh,240px) - 10px)!important;padding:6px;overflow:auto}
+body.principalCheia #guiaProximos{border-left:0;padding:6px 0 0;border-top:1px solid #43536a;margin-top:6px}
+body.principalCheia #guiaDetalhe p{font-size:12px;margin:4px 0}
+body.principalCheia #guiaDetalhe h3,body.principalCheia #guiaDetalhe h4{display:block;font-size:12px;margin:4px 0}
+body:not(.proj) #abertura .tri{gap:4px}
+body:not(.proj) #abertura .tri .lg{padding:4px;min-width:0}
+body:not(.proj) #abertura .tri .lg span{font-size:12px;text-align:center}
+}
+@media(max-width:600px) and (orientation:portrait){
+body:not(.proj) #abertura{gap:12px}
+body:not(.proj) #abertura .tri{flex-direction:column;gap:8px}
+body:not(.proj) #abertura .tri .lg{width:90%;flex:none}
+body:not(.proj) #abertura .tri .lg img{max-height:9dvh}
+body:not(.proj) #abertura .tri i{display:none}
+body:not(.proj) #abertura .ie{height:9dvh}
+body:not(.proj) #abertura .rod{font-size:12px}
+body:not(.proj) #abertura .rod b{font-size:14px}
+}
+@media(max-height:450px) and (max-width:1000px){body:not(.proj):not(.principalCheia) #barraDemonstracao{height:58px}body:not(.proj):not(.principalCheia) #palco,body:not(.proj):not(.principalCheia) #abertura{bottom:58px!important}#barraDemonstracao .barraGrupo{grid-template-rows:12px 30px}#barraDemonstracao .barraBotoes button{height:30px}}
+</style>
+</head>
+<body>
+<aside id="lado"><button id="fecharPainelMovel" class="acao" style="display:none" onclick="painelMovel('Menu',false)">✕ Fechar menu</button>
+  <div class="topo"><img src="logo_iema.png" alt="IEMA"><div><b>Simulador TCC 2026</b><small>IEMA Pleno Coroatá · Apresentador</small></div></div>
+  <div class="rolo">
+    <button class="acao" id="bAbert" onclick="abertura(true)">⌂ Voltar à abertura dos três projetos</button>
+    <section class="etapa" data-step="1"><button class="etapaHead" onclick="alternarEtapa(1)" aria-expanded="false"><span class="num">01</span><span class="etapaNome">Escolher projeto<small id="resProjeto">Nenhum selecionado</small></span><span class="chev">›</span></button>
+    <div class="etapaBody" hidden><div class="apps">
+      <button data-app="organiza"><img src="Logo_IEMA_Organiza.png" alt=""><div><b>IEMA Organiza</b><small>Grupo 01 · Aplicativo</small></div></button>
+      <button data-app="stocktech"><img src="Logo_StockTech.png" alt=""><div><b>StockTech</b><small>Grupo 02 · Sistema</small></div></button>
+      <button data-app="ecofood"><img src="Logo_EcoFood.png" alt=""><div><b>EcoFood</b><small>Grupo 03 · Sistema</small></div></button>
+    </div><button id="bCapaMenu" class="acao" onclick="mostrarCapaProjeto()" disabled>▧ Exibir capa do projeto selecionado</button></div></section>
+    <section class="etapa" data-step="2"><button class="etapaHead" onclick="alternarEtapa(2)" aria-expanded="false"><span class="num">02</span><span class="etapaNome">Projeção<small id="resProj">Segunda tela fechada</small></span><span class="chev">›</span></button>
+    <div class="etapaBody" hidden>
+      <div id="projStatus" role="status"><i></i><span>Segunda tela desconectada</span></div>
+      <button id="bProj" class="acao prim" onclick="projetar()">▣ Abrir segunda tela</button>
+      <button id="bFull" class="acao" onclick="plateiaCheia();abrirEtapa(3)" disabled>⛶ Tela cheia — segunda tela</button>
+
+
+      <button class="acao" onclick="abrirEtapa(3)">Continuar para perfil ›</button>
+    </div></section>
+    <section class="etapa" data-step="3"><button class="etapaHead" onclick="alternarEtapa(3)" aria-expanded="false"><span class="num">03</span><span class="etapaNome">Perfil de acesso<small id="resPerfil">Escolha um perfil</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="perfis"></div></div></section>
+    <section class="etapa" data-step="4"><button class="etapaHead" onclick="alternarEtapa(4)" aria-expanded="false"><span class="num">04</span><span class="etapaNome"><span id="titTelas">Navegar nas telas</span><small id="resTela">Nenhuma tela escolhida</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="telas"></div></div></section>
+  </div>
+  <div class="base"><div class="atalhosProj"><button id="atalhoProj" onclick="abrirEtapa(2)" title="Controles da projeção">▣ Projeção</button><button id="atalhoFull" onclick="plateiaCheia()" disabled title="Tela cheia somente na segunda tela">⛶ Tela cheia</button></div><button class="acao" onclick="cmd({cmd:'recarregar'})">↻ Recarregar aplicativo</button><div class="ver">F8 encerra · senha de teste 1234 · <span id="ver"></span></div></div>
+</aside>
+<div id="topoProt"><button id="bMenuMovel" type="button" onclick="painelMovel('Menu')">☰ Menu</button><button id="bInfoMovel" type="button" onclick="painelMovel('Info')">▤ Apoio</button><button id="bCheiaPrincipal" type="button" onclick="cheiaPrincipal()" disabled>⛶ Tela cheia</button><button id="bGuiaToggle" type="button" aria-expanded="false" aria-controls="guiaRapido" onclick="alternarGuia()">☰ Botões</button><button id="bColaToggle" type="button" aria-expanded="false" aria-controls="guiaDetalhe" onclick="definirCola(!document.body.classList.contains('colaAberta'))">▤ Cola das telas</button><button id="bCatalogoTopo" type="button" onclick="abrirCatalogo()">⌕ Funcionalidades</button><button id="bVoltarMenu" type="button" onclick="voltarMenuPrincipal()">← Voltar para o menu</button></div><main id="palco"></main><section id="catalogoFun" hidden><header><strong>Funcionalidades</strong><button onclick="fecharCatalogo()">✕ Fechar</button></header><div id="catalogoProjeto"></div><div class="buscaFun"><input id="buscaFuncao" type="search" placeholder="Pesquisar número, nome ou descrição..." oninput="listarCatalogo()"><button onclick="listarCatalogo()">Pesquisar</button></div><div id="catalogoLista"></div></section><aside id="colaCatalogo" hidden><button onclick="document.getElementById('colaCatalogo').hidden=true">✕</button><strong id="colaCatalogoTitulo"></strong><p id="colaCatalogoTexto"></p></aside><aside id="guiaRapido" aria-label="Roteiro e navegação rápida"><h3>Botões de navegação rápida</h3><div id="guiaPerfis"></div><div id="guiaTelas"></div></aside><aside id="guiaDetalhe" aria-live="polite"><h3>Cola da tela atual</h3><div id="guiaTitulo"></div><p id="guiaTexto"></p><h4>O que mostrar agora</h4><p id="guiaAcao"></p><div id="guiaProximos"><h4>Próximos passos — clique para abrir</h4><ol id="guiaPassos"></ol></div></aside><div id="ajudaCheia" hidden><div class="fsCard"><strong>Preparar segunda tela</strong><p>Ative a tela cheia para ocultar a barra de endereços e os menus do navegador.</p><button type="button" onclick="entrarTelaCheia(true)">⛶ Entrar em tela cheia</button><small>Se necessário, pressione F11 nesta janela.</small></div></div>
+<div id="barraDemonstracao" role="toolbar" aria-label="Controles da demonstração">
+ <div class="barraGrupo"><span>Exibição na 2ª tela</span><div class="barraBotoes"><button id="bCapaProjeto" onclick="mostrarCapaProjeto()" disabled>▧ Capa</button><button id="bDemoProjeto" onclick="mostrarDemoProjeto()" disabled>▶ Protótipo</button></div></div>
+ <div class="barraGrupo"><span>Orientação da 2ª tela</span><div class="barraBotoes" role="group" aria-label="Orientação da segunda tela"><button type="button" data-orientacao="retrato" aria-pressed="true" onclick="definirOrientacao('retrato')">▯ Retrato</button><button type="button" data-orientacao="paisagem" aria-pressed="false" onclick="definirOrientacao('paisagem')">▭ Paisagem</button></div></div>
+ <div class="barraGrupo barraConexao"><span>Projeção</span><div class="barraBotoes"><button id="bSegundaTela" onclick="projetar()" aria-pressed="false" title="Abrir ou encerrar a projeção na segunda tela">2ª Tela</button></div></div><span id="estadoDemo" hidden></span>
+</div>
+<section id="apres">
+  <div class="pv"><div class="pvTop"><i></i>Tela principal — controle ao vivo</div><div id="previa"></div><div id="relGrande"><div class="rr">Tempo restante</div><div class="q cr-verde" id="rgQ"></div><div class="dec">Tempo decorrido: <b id="rgDec">00:00:00</b></div><div class="info" id="rgInfo"></div></div><div class="pvGeral"><img src="logo_iema.png" style="height:54px" alt=""><div class="tri"><img src="Logo_IEMA_Organiza.png" alt=""><img src="Logo_StockTech.png" alt=""><img src="Logo_EcoFood.png" alt=""></div><div><b>A plateia está vendo a abertura.</b><br>Escolha o projeto na lateral para ir à capa dele.</div></div><div class="pvCapa"><img id="pvCapaLogo" src="Logo_IEMA_Organiza.png" alt=""><div><b>A plateia está vendo a capa (logo do projeto) e o tempo.</b><br>Quando chegar a hora da demonstração, clique em 📺 Demonstrar protótipo.</div></div></div>
+</section>
+  <aside id="dir" class="col">
+    <div class="agora"><small id="aRot">Na tela da plateia agora</small><h2 id="aTit">—</h2><p id="aSub"></p></div>
+    <div class="cx"><h3>O que mostrar / falar</h3><div class="fala" id="aFala"></div></div>
+    <div class="cx"><h3>Tempo de apresentação</h3>
+      <div class="dur">Duração: <input id="durMin" type="number" min="1" max="60" value="10" onchange="cronoZera()"> min <span style="margin-left:auto">regressivo</span></div>
+      <div class="crono cr-verde" id="crono">10:00</div>
+      <div class="decor">Tempo decorrido: <b id="decor">00:00:00</b></div>
+      <button onclick="cronoIni()">▶ Iniciar</button><button onclick="cronoPausa()">⏸ Pausar</button><button onclick="cronoZera()">↺ Zerar</button></div>
+    <details class="cx" id="comoProj"><summary>Ajuda com a segunda tela</summary><p>Use Windows + P → Estender. Abra a segunda tela no painel à esquerda. Arraste a janela para o projetor, se necessário. O botão Tela cheia atua somente na janela da plateia. Se o navegador bloquear o comando, pressione F11 na janela da plateia.</p></details>
+    <div class="aviso">Controle o aplicativo nesta janela. A plateia acompanha sem interferir nos comandos.</div>
+  </aside>
+
+<div id="abertura"><img class="ie" src="logo_iema.png" alt="IEMA">
+  <div class="tri"><button class="lg" onclick="escolher('organiza')"><img src="Logo_IEMA_Organiza.png" alt="IEMA Organiza"><span>Grupo 1 • Organização da Rotina Escolar</span></button><i></i>
+  <button class="lg" onclick="escolher('stocktech')"><img src="Logo_StockTech.png" alt="StockTech"><span>Grupo 2 • Controle do Estoque de Alimentos</span></button><i></i>
+  <button class="lg" onclick="escolher('ecofood')"><img src="Logo_EcoFood.png" alt="EcoFood"><span>Grupo 3 • Desperdício Zero</span></button></div>
+  <div class="rod"><b>TCC IEMA 2026</b><br>Design Thinking • ODS, Inovação e Empreendedorismo • IEMA Pleno Coroatá</div><div class="faixa"></div></div>
+<div id="capa" class="vis"><img class="ie" src="logo_iema.png" alt="IEMA"><img class="lg" id="capaLogo" src="Logo_IEMA_Organiza.png" alt=""><div class="gp" id="capaTxt"></div><div class="fx"></div></div>
+<div id="cronoP"></div>
+<div id="aviso"></div>
+<script>
+const BUILD = '__BUILD__', DATA = '__DATA__';
+const PROJ = new URLSearchParams(location.search).has('projecao');
+function painelMovel(tipo,on){if(PROJ)return;const cls='movel'+tipo,ativo=on??!document.body.classList.contains(cls);document.body.classList.remove('movelMenu','movelInfo');if(ativo)document.body.classList.add(cls);requestAnimationFrame(()=>ajustar(false));}
+
+if (PROJ) document.body.classList.add('proj');
+const DISP = {
+  organiza:  {tipo:'cel', w:390,  h:844, src:'organiza/index.html', rot:'IEMA Organiza – aplicativo para celular'},
+  stocktech: {tipo:'mon', w:1366, h:768, src:'stocktech/index.html', rot:'StockTech – programa para computador'},
+  ecofood:   {tipo:'mon', w:1366, h:768, src:'ecofood/index.html', rot:'EcoFood – sistema (PDV, cozinha e gestão)'},
+  totem:     {tipo:'mon', w:1366, h:768, src:'ecofood/index.html#totem', rot:'EcoFood – TV do totem no refeitório'},
+  tablet:    {tipo:'tab', w:1280, h:800, src:'ecofood/index.html#tablet', rot:'EcoFood – tablet de avaliação'},
+  mural:     {tipo:'mon', w:1366, h:768, src:'ecofood/index.html#mural', rot:'EcoFood – mural do ranking'},
+};
+const LOGO = { organiza: 'Logo_IEMA_Organiza.png', stocktech: 'Logo_StockTech.png', ecofood: 'Logo_EcoFood.png' };
+const GRUPO = { organiza: ['Grupo 1', 'Organização da Rotina Escolar'], stocktech: ['Grupo 2', 'Controle do Estoque de Alimentos'], ecofood: ['Grupo 3', 'Desperdício Zero'] };
+const NOME = { organiza: 'IEMA Organiza', stocktech: 'StockTech', ecofood: 'EcoFood' };
+const COR = { organiza: '#6c5ce7', stocktech: '#ff8a00', ecofood: '#2f7a49' };
+const PERFIL = { aluno: '🎓 Aluno', professor: '👩‍🏫 Professor', coord: '🗂️ Coordenação', cozinha: '👩‍🍳 Cozinha', gestao: '📊 Gestão', pdv: '💳 PDV do refeitório' };
+const ICO = { home:'🏠', cal:'📅', list:'📋', chart:'📊', gear:'⚙️', book:'📚', mega:'📣', star:'⭐', users:'👥', in:'📥', out:'📤', bell:'🔔', box:'📦', cart:'🛒', card:'💳', tv:'📺', tablet:'📱', chef:'👩‍🍳', scale:'⚖️', trophy:'🏆' };
+const FALA = {
+  'organiza:': 'O IEMA Organiza junta horários, avisos, eventos e trabalhos num só lugar. Mostre que basta escolher o usuário de exemplo para entrar.',
+  'organiza:inicio': 'Tela inicial: o aluno vê os próximos prazos e os avisos sem procurar no WhatsApp. Destaque o lembrete 3 dias e 1 dia antes.',
+  'organiza:horario': 'Horário de aulas da turma, por dia da semana, com professor e sala.',
+  'organiza:trabalhos': 'Trabalhos e prazos com contagem de dias. O aluno marca como concluído — é o checklist que a pesquisa pediu.',
+  'organiza:desempenho': 'Progresso do aluno: notas lançadas e média geral.',
+  'organiza:minhas': 'O professor cadastra trabalhos e provas, que aparecem na hora para a turma.',
+  'organiza:avisos': 'Avisos da escola com tipo (prova, urgente, evento) e envio para o grupo da turma no WhatsApp.',
+  'organiza:eventos': 'Calendário de eventos da escola.',
+  'organiza:usuarios': 'A coordenação gerencia quem usa o app.',
+  'stocktech:': 'O StockTech troca o caderno da cozinha por um programa simples. Entre como Cozinha (Zézé) ou Gestão.',
+  'stocktech:painel': 'Painel: de relance, o que está acabando e o que vai vencer — 83% da equipe já viu alimento vencer.',
+  'stocktech:entrada': 'Entrada de uma entrega: leitor de código de barras, quantidade e validade.',
+  'stocktech:saida': 'Saída por refeição, com sugestão pela média de consumo.',
+  'stocktech:alertas': 'Alertas de estoque baixo e de validade, com o que usar primeiro.',
+  'stocktech:compras': 'Lista de compras montada pelo estoque mínimo e pela média de consumo.',
+  'stocktech:relatorio': 'Relatório semanal para a gestão: consumo, perdas e saídas por refeição.',
+  'stocktech:ajustes': 'Ajustes: a gestão escolhe com quantos dias de antecedência vem o aviso de validade.',
+  'ecofood:': 'O EcoFood usa a carteirinha para saber o que os alunos comem e o que sobra, para melhorar o cardápio.',
+  'ecofood:pdv': 'PDV: o aluno passa a carteirinha e a refeição é registrada, com foto e horário.',
+  'ecofood:cozinha': 'Painel da cozinha: quantos já comeram, liberar repetição e registrar a pesagem das sobras.',
+  'ecofood:cardapio': 'Cardápio das 4 semanas, com foto dos pratos e opção para restrição.',
+  'ecofood:pesagem': 'Pesagem das sobras por refeição — mostra onde está o desperdício.',
+  'ecofood:relatorios': 'Relatórios da gestão: pratos mais e menos aceitos, sobras por dia e turmas que ficam sem comer.',
+  'ecofood:mural': 'Mural do ranking: melhores e piores lanches e almoços do dia, semana ou mês.',
+  'ecofood:totem': 'Totem (TV no refeitório): cardápio do dia com fotos; avisa quando a repetição é liberada.',
+  'ecofood:tablet': 'Tablet de avaliação: o aluno passa a carteirinha e avalia a refeição (ruim, razoável, bom, ótimo).',
+};
+
+/* ================= PALCO: onde os programas rodam ================= */
+const criados = {}, INFO = {};
+var comCapa = true;
+let app = 'organiza', modo = 'sistema', ultimo = null;
+let orientacaoPlateia='retrato';
+function definirOrientacao(o){if(PROJ||!['auto','retrato','paisagem'].includes(o))return;orientacaoPlateia=o;atualizarOrientacao();if(projecao&&!projecao.closed)projecao.postMessage({simOrientacao:o},'*');}
+function atualizarOrientacao(){document.querySelectorAll('[data-orientacao]').forEach(b=>{const on=b.dataset.orientacao===orientacaoPlateia;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
+function aplicarOrientacao(o){if(!PROJ||!['auto','retrato','paisagem'].includes(o))return;orientacaoPlateia=o;dimensionarProjecao();ajustar(false);}
+function dimensionarProjecao(){if(!PROJ)return;const o=orientacaoPlateia==='auto'?(retrato(chave())?'retrato':'paisagem'):orientacaoPlateia;const vertical=o==='retrato',fisicoVertical=innerHeight>innerWidth,girar=vertical!==fisicoVertical;const w=girar?innerHeight:innerWidth,h=girar?innerWidth:innerHeight;document.body.dataset.orientacao=o;document.body.style.setProperty('--projW',w+'px');document.body.style.setProperty('--projH',h+'px');document.body.style.setProperty('--projGiro',girar?'90deg':'0deg');}
+function giroPlateia(k){return 0;}
+const chave = () => app === 'ecofood' && modo !== 'sistema' ? modo : app;
+const retrato = k => DISP[k].tipo === 'cel';
+function relogio() { const t = new Date().toTimeString().slice(0,5); document.querySelectorAll('.sb .hr').forEach(e => e.textContent = t); }
+setInterval(relogio, 15000);
+function moldura(k, miolo) {
+  const d = DISP[k];
+  return `<div class="moldura"><div class="tela" style="width:${d.w}px;height:${d.h}px">${d.tipo==='cel'?'<div class="sb"><span class="hr"></span><div class="ilha"></div><span class="ic">▂▄▆ <span class="bat"><i></i></span></span></div>':''}${miolo}</div></div>${d.tipo==='mon'?'<div class="pe"></div><div class="base"></div>':''}`;
+}
+const fonte = k => { const [u, h] = DISP[k].src.split('#'); return location.protocol.startsWith('http') ? u + '?v=20261128mobile-' + Math.floor(Date.now() / 60000) + (h ? '#' + h : '') : DISP[k].src; };
+const altApp = k => DISP[k].tipo === 'cel' ? DISP[k].h - 40 : DISP[k].h;
+function criar(k) {
+  const d = DISP[k], el = document.createElement('div');
+  el.className = 'disp ' + d.tipo;
+  el.innerHTML = `<div class="rot">${d.rot}</div>` + moldura(k, `<iframe src="${fonte(k)}" width="${d.w}" height="${altApp(k)}" allow="fullscreen"></iframe>`);
+  document.getElementById('palco').appendChild(el); criados[k] = el; relogio();
+  if (!PROJ) el.querySelector('iframe').addEventListener('load', e => { if(k===chave()&&projecao&&!projecao.closed) pedirEspelho(); });
+  return el;
+}
+function escala(el) { const palco=document.getElementById('palco'),p={width:palco.clientWidth,height:palco.clientHeight}; const grande=PROJ||document.body.classList.contains('principalCheia');const m = grande ? 10 : 30;
+  const girado=!!giroPlateia(chave()),w=girado?el.offsetHeight:el.offsetWidth,h=girado?el.offsetWidth:el.offsetHeight;return Math.max(.05,Math.min((p.width-m)/w,(p.height-m)/(h+(grande?0:50)),grande?5:1.4)); }
+function pos(s, giro) { return `translate(-50%,-50%) translateY(${((PROJ||document.body.classList.contains('principalCheia')) ? 0 : 20) * s}px) rotate(${giro}deg) scale(${s})`; }
+function ajustar(animar) {
+  const k = chave(), el = criados[k]; if (!el || !el.offsetWidth) return;
+  el.style.transition = 'none'; const s = escala(el);
+  if (animar && ultimo && retrato(ultimo) !== retrato(k)) {   // a tela "vira": em pé (celular) / deitada (computador)
+    el.style.opacity = '0'; el.style.transform = pos(s * .8, retrato(k) ? -90 : 90); el.offsetWidth;
+    el.style.transition = ''; el.style.opacity = '1';
+  } else { el.offsetWidth; el.style.transition = ''; el.style.opacity = '1'; }
+  el.style.transform = pos(s, giroPlateia(k)); ultimo = k;
+  // Não altera a orientação física do monitor; apenas gira a demonstração.
+}
+function mostrarPalco() {
+  const k = chave();
+  Object.values(criados).forEach(e => e.classList.remove('vis'));
+  (criados[k] || criar(k)).classList.add('vis');
+  requestAnimationFrame(() => ajustar(true));
+  if (!PROJ && projecao && !projecao.closed) pedirEspelho();
+}
+function frameDe(a) { const el = criados[a]; return el && el.querySelector('iframe').contentWindow; }
+function estado() { return { app, modo, k: chave(), info: INFO[app] || null }; }
+function avisaControle() { const st = estado(); if (PROJ) { try { window.opener && window.opener.postMessage({ simEstado: st }, '*'); } catch (e) {} } else receber(st); }
+function executar(c) {                       // comandos vindos do painel (mesma janela ou do apresentador)
+  if (c.cmd === 'app') { app = c.app; if (app !== 'ecofood') modo = 'sistema'; }
+  if (c.cmd === 'modo') { app = 'ecofood'; modo = c.modo; }
+  if (c.cmd === 'perfil' || c.cmd === 'sair' || c.cmd === 'tela') {
+    if (c.cmd === 'tela' && String(c.tela).startsWith('win:')) { app = 'ecofood'; modo = c.tela.slice(4); }
+    else {
+      if (app === 'ecofood') modo = 'sistema';
+      if (!criados[app]) criar(app);
+      const w = frameDe(app);
+      w && w.postMessage(c.cmd === 'perfil' ? { sim: 'perfil', perfil: c.perfil } : c.cmd === 'sair' ? { sim: 'sair' } : { sim: 'ir', tela: c.tela }, '*');
+    }
+  }
+  if (c.cmd === 'espelho') { const w = frameDe(chave()); w && w.postMessage({ sim: 'espelho', on: true }, '*'); return; }
+  if (c.cmd === 'recarregar') { const el = criados[chave()]; if (el) el.querySelector('iframe').src = fonte(chave()); }
+  if (!PROJ) mostrarPalco();
+  if (PROJ) capaPlateia();
+  try { localStorage.setItem('simulador_app', app); } catch (e) {}
+  avisaControle();
+}
+window.addEventListener('message',e=>{
+ const d=e.data||{};
+ if(PROJ){
+  if(e.source!==window.opener)return;
+  if(d.simMirror){receberEspelho(d.simMirror);return;}
+  if(d.simApresentacao){const st=d.simApresentacao;if(DISP[st.k]&&NOME[st.app]){app=st.app;modo=st.modo;geral=!!st.geral;comCapa=!!st.capa;aplicarOrientacao(st.orientacao||'auto');capaPlateia();aberturaVisual(geral);capaNaPlateia(comCapa);if(!geral&&comCapa){clearTimeout(abT);document.body.classList.remove('geral');document.getElementById('abertura').classList.remove('saindo');}}return;} if(d.simMeta){const st=d.simMeta;if(DISP[st.k]&&NOME[st.app]){app=st.app;modo=st.modo;capaPlateia();}return;}
+  if(d.simTempo){tempoPlateia(d.simTempo);return;}
+  if(d.simOrientacao){aplicarOrientacao(d.simOrientacao);return;} if(d.simCheia){entrarTelaCheia();return;}
+  if('simGeral' in d){aberturaVisual(d.simGeral);return;}
+  if('simCapa' in d){capaNaPlateia(d.simCapa);return;}
+  return;
+ }
+ if(d.simPronta&&projecao&&e.source===projecao){enviarEstadoPlateia();pedirEspelho();cronoMostra();plateiaCheia();return;} if(d.simNeedMirror&&projecao&&e.source===projecao){pedirEspelho();return;} if(typeof d.simFullStatus==='boolean'&&projecao&&e.source===projecao){const s=document.querySelector('#projStatus span');if(s)s.textContent=d.simFullStatus?'Segunda tela em tela cheia':'Segunda tela aberta · ativar tela cheia';return;}
+ if(d.ecofood==='abrir'&&e.source===frameDe(chave())&&DISP[d.modo]){executar({cmd:'modo',modo:d.modo});return;}
+ if(d.simTela&&Object.values(criados).some(el=>el?.querySelector('iframe')?.contentWindow===e.source)){const k=Object.keys(criados).find(k=>criados[k]?.querySelector('iframe')?.contentWindow===e.source);if(projecao&&!projecao.closed&&k===chave())projecao.postMessage({simMirror:{k,t:d.simTela}},'*');return;}
+ if(d.simInfo){for(const k of ['organiza','stocktech','ecofood'])if(e.source===frameDe(k)){if(k==='organiza'&&Array.isArray(d.simInfo.menu))d.simInfo.menu=d.simInfo.menu.filter(n=>!['localizarProfessor','horarioGeral'].includes(n[0]));INFO[k]=d.simInfo;if(k===app){avisaControle();completarPasso(k,d.simInfo);completarFuncao(k,d.simInfo);}} }
+});
+window.addEventListener('resize', () => {dimensionarProjecao();ajustar(false);});
+document.addEventListener('fullscreenchange', () => {dimensionarProjecao();ajustar(false);});
+
+/* ================= CONTROLE: painel lateral ================= */
+let EST = { app, modo, info: null };
+let etapaAtual=0;
+function abrirEtapa(n){if(PROJ)return;etapaAtual=n;document.querySelectorAll('#lado .etapa').forEach(el=>{const on=Number(el.dataset.step)===n;el.querySelector('.etapaHead').setAttribute('aria-expanded',String(on));el.querySelector('.etapaBody').hidden=!on;});}
+function alternarEtapa(n){abrirEtapa(etapaAtual===n?0:n);}
+function atualizarResumoMenu(){if(PROJ)return;const info=EST.info||{},get=id=>document.getElementById(id),ativo=!!(projecao&&!projecao.closed);get('resProjeto').textContent=geral?'Abertura institucional':NOME[EST.app]||'Nenhum selecionado';get('resProj').textContent=ativo?'Segunda tela aberta':'Segunda tela fechada';get('resPerfil').textContent=info.perfil?(info.usuario||info.perfil):'Tela de entrada';get('resTela').textContent=info.tela?((info.menu||[]).find(x=>x[0]===info.tela)?.[2]||info.tela):'Nenhuma tela escolhida';get('atalhoFull').disabled=!ativo;}
+function cmd(c) { if(PROJ)return;if(c.cmd==='tela'&&!funcaoPendente)funcaoSelecionada=null;executar(c);if(c.cmd==='perfil')abrirEtapa(4);else if(c.cmd==='sair')abrirEtapa(3);else if(c.cmd==='tela')abrirEtapa(4); }
+function receber(st) { const antes=EST?.info?.perfil;EST = st; desenharLado(); desenharApres(); atualizarResumoMenu();if(!PROJ&&!geral&&!antes&&st.info?.perfil&&etapaAtual===3)abrirEtapa(4); document.getElementById('pvCapaLogo').src = LOGO[EST.app]; if(projecao&&!projecao.closed)projecao.postMessage({simMeta:st},'*'); }
+function desenharLado() {
+  const { app: a, modo: m, info: i } = EST, emDisp = a === 'ecofood' && m !== 'sistema';
+  document.documentElement.style.setProperty('--cor', COR[a]);
+  document.querySelectorAll('.apps button').forEach(b => b.classList.toggle('on', b.dataset.app === a));
+  const P = document.getElementById('perfis'), T = document.getElementById('telas');
+  if (!i) { P.innerHTML = '<div class="dica">Carregando…</div>'; T.innerHTML = ''; return; }
+  P.innerHTML = `<button class="${!i.perfil && !emDisp ? 'on' : ''}" onclick="cmd({cmd:'sair'})">🔑 Tela de entrada</button>`
+    + i.perfis.map(p => `<button class="${i.perfil === p.perfil && !emDisp ? 'on' : ''}" onclick="cmd({cmd:'perfil',perfil:'${p.perfil}'})" title="${p.nome}">${PERFIL[p.perfil] || p.perfil}</button>`).join('');
+  document.getElementById('titTelas').textContent = i.perfil ? 'Telas de ' + (i.usuario || '') : 'Telas';
+  T.innerHTML = !i.perfil ? '<div class="dica">Escolha um perfil acima para ver as telas dele.</div>'
+    : i.menu.map(n => n[0] === '#' ? `<div class="sep">${n[1]}</div>`
+      : `<button class="${(n[0].startsWith('win:') ? m === n[0].slice(4) : (!emDisp && i.tela === n[0])) ? 'on' : ''}" onclick="cmd({cmd:'tela',tela:'${n[0]}'})">${ICO[n[1]] || '•'} ${n[2]}</button>`).join('');
+}
+function desenharApres() {
+  atualizarGuia();
+  const { app: a, modo: m, info: i } = EST, emDisp = a === 'ecofood' && m !== 'sistema';
+  const tela = emDisp ? m : (i && i.perfil ? i.tela : '');
+  const nomeTela = emDisp ? DISP[m].rot.split('– ')[1] : (i && i.perfil ? ((i.menu.find(n => n[0] === i.tela) || [])[2] || i.tela) : 'Tela de entrada');
+  document.getElementById('aTit').textContent = `${NOME[a]} — ${nomeTela}`;
+  document.getElementById('aSub').textContent = emDisp ? 'Aparelho do refeitório' : (i && i.perfil ? `${PERFIL[i.perfil] || i.perfil} • ${i.usuario}` : 'Ninguém entrou ainda');
+  document.getElementById('aFala').textContent = FALA[a + ':' + tela] || FALA[a + ':'] || '';
+  atualizarControles();
+  const rgi = document.getElementById('rgInfo'); if (rgi) rgi.innerHTML = geral ? 'A plateia está vendo a <b>abertura</b> (logos dos 3 projetos). Escolha o projeto na lateral.'
+    : `A plateia está vendo a <b>capa do ${NOME[a]}</b>. Quando chegar a hora da demonstração, clique em <b>📺 Demonstrar protótipo</b>.`;
+  document.getElementById('aRot').textContent = document.body.classList.contains('apresentando') ? 'Na tela da plateia agora' : 'Na tela agora';
+  if (geral) { document.getElementById('aTit').textContent = 'Abertura — TCC IEMA 2026'; document.getElementById('aSub').textContent = 'Logo do IEMA e as logos dos 3 projetos. Escolha o projeto na lateral.'; document.getElementById('aFala').textContent = 'Apresente o TCC: Design Thinking com problemas reais da escola, ligados aos ODS. Hoje, 3 projetos.'; return; }
+  if (comCapa && document.body.classList.contains('apresentando')) { document.getElementById('aTit').textContent = `Capa — ${NOME[a]}`; document.getElementById('aSub').textContent = 'Logo do projeto + tempo. O protótipo está pronto por trás.'; }
+}
+document.querySelectorAll('.apps button').forEach(b => b.onclick = () => escolher(b.dataset.app));
+
+/* Espelho passivo: nenhum aplicativo ou script é executado na segunda janela. */
+let mirrorK=null,mirrorFrame=null,mirrorHead='',mirrorPending=null,mirrorLoading=false;
+function pedirEspelho(){if(PROJ||!projecao||projecao.closed)return;let enviados=0;for(const [k,el] of Object.entries(criados)){const w=el?.querySelector('iframe')?.contentWindow;if(w){w.postMessage({sim:'espelho',on:k===chave()},'*');if(k===chave())enviados++;}}if(!enviados)console.warn('Simulador: aplicativo principal ainda não está pronto para espelhamento.');}
+function enviarEstadoPlateia(){if(!projecao||projecao.closed)return;projecao.postMessage({simApresentacao:{...estado(),geral,capa:comCapa,orientacao:orientacaoPlateia}},'*');}
+function montarEspelho(k){const el=document.createElement('div');el.className='disp vis '+DISP[k].tipo;el.innerHTML=moldura(k,`<iframe sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" width="${DISP[k].w}" height="${altApp(k)}" style="pointer-events:none"></iframe>`);document.getElementById('palco').replaceChildren(el);for(const j of Object.keys(criados))delete criados[j];criados[k]=el;mirrorK=k;mirrorFrame=el.querySelector('iframe');mirrorHead='';mirrorLoading=false;mirrorPending=null;relogio();requestAnimationFrame(()=>ajustar(false));}
+function aplicarRolagem(doc,t){doc.querySelectorAll('[data-sc],[data-sx]').forEach(el=>{el.scrollTop=Number(el.getAttribute('data-sc'))||0;el.scrollLeft=Number(el.getAttribute('data-sx'))||0;});const root=doc.scrollingElement||doc.documentElement;root.scrollTop=t.sy||0;root.scrollLeft=t.sx||0;}
+function receberEspelho(msg){if(!PROJ||!DISP[msg.k]||!msg.t?.html)return;const k=msg.k,t=msg.t;if(mirrorK!==k)montarEspelho(k);if(mirrorLoading){mirrorPending=msg;return;}const frame=mirrorFrame;const parsed=new DOMParser().parseFromString(t.html,'text/html');parsed.querySelectorAll('script,iframe,object,embed,meta[http-equiv="refresh"]').forEach(n=>n.remove());parsed.querySelectorAll('*').forEach(n=>{for(const at of [...n.attributes])if(/^on/i.test(at.name))n.removeAttribute(at.name);});const head=parsed.head.innerHTML;
+ if(mirrorHead===head&&frame.contentDocument?.body){const doc=frame.contentDocument;for(const a of [...doc.body.attributes])doc.body.removeAttribute(a.name);for(const a of [...parsed.body.attributes])doc.body.setAttribute(a.name,a.value);for(const a of [...doc.documentElement.attributes])doc.documentElement.removeAttribute(a.name);for(const a of [...parsed.documentElement.attributes])doc.documentElement.setAttribute(a.name,a.value);doc.body.innerHTML=parsed.body.innerHTML;aplicarRolagem(doc,t);return;}
+ mirrorHead=head;const base=parsed.createElement('base');base.href=t.base;parsed.head.prepend(base);const css=parsed.createElement('style');css.textContent='*,*:before,*:after{animation:none!important;transition:none!important}';parsed.head.append(css);mirrorLoading=true;
+ frame.onload=()=>{if(frame!==mirrorFrame)return;mirrorLoading=false;try{aplicarRolagem(frame.contentDocument,t);}catch(e){}const pending=mirrorPending;mirrorPending=null;if(pending)receberEspelho(pending);};frame.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML;
+}
+setInterval(()=>{if(!PROJ&&projecao&&!projecao.closed)pedirEspelho();},1800);
+
+/* ================= PROJEÇÃO NA 2ª TELA ================= */
+let projecao = null;
+async function projetar() {
+  if (projecao && !projecao.closed) { projecao.close(); return; }
+  let feat = `popup,fullscreen=yes,left=${screen.availLeft||0},top=${screen.availTop||0},width=${screen.availWidth||1280},height=${screen.availHeight||760}`;
+  try {                                       // se o navegador permitir, já abre na outra tela
+    if ('getScreenDetails' in window) { const sd = await window.getScreenDetails(); const outra = sd.screens.find(s => s !== sd.currentScreen);
+      if (outra) feat = `popup,fullscreen=yes,left=${outra.left},top=${outra.top},width=${outra.width},height=${outra.height}`; }
+  } catch (e) {}
+  projecao = window.open(location.href.split('?')[0].split('#')[0] + '?projecao&v=20261128mobile', 'tcc_projecao', feat);
+  if (!projecao) { alert('O navegador bloqueou a janela. Permita pop-ups para este arquivo e tente de novo.'); return; }
+  // O palco principal permanece ativo; a plateia não executa aplicativos.
+  document.body.classList.add('apresentando'); marcaCapa(); mostrarPalco(); enviarEstadoPlateia(); pedirEspelho();
+  atualizarControles();
+  desenharApres();
+  plateiaCheia();
+  const vigia = setInterval(() => { if (!projecao || projecao.closed) { clearInterval(vigia); fimProjecao(); } }, 800);
+}
+function fimProjecao() {
+  projecao = null; document.body.classList.remove('apresentando');
+  atualizarControles();
+  mostrarPalco(); avisaControle();
+  if (geral) aberturaVisual(true); else document.body.classList.remove('geral');
+}
+function navegadorEmTelaCheia(){return !!document.fullscreenElement||(Math.abs(innerHeight-screen.height)<=3&&Math.abs(innerWidth-screen.width)<=3);}
+function entrarTelaCheia(manual=false){if(!PROJ)return;if(navegadorEmTelaCheia()){atualizarAjudaCheia();return;}const el=document.documentElement;if(!el.requestFullscreen){mostrarAjudaCheia();return;}try{const p=el.requestFullscreen({navigationUI:'hide'});Promise.resolve(p).then(atualizarAjudaCheia).catch(()=>mostrarAjudaCheia());}catch(e){mostrarAjudaCheia();}}
+function mostrarAjudaCheia(){if(!PROJ)return;atualizarAjudaCheia();}
+function atualizarAjudaCheia(){if(!PROJ)return;const ativo=navegadorEmTelaCheia(),h=document.getElementById('ajudaCheia');if(h)h.hidden=ativo;try{window.opener?.postMessage({simFullStatus:ativo},'*');}catch(e){}}
+function cheia() { plateiaCheia(); }
+const GUIA_EXTRA={
+'organiza:horario':['Horário de aula unificado: horário pessoal, todas as turmas e localização prevista de professores.','Mostre o horário pessoal, depois abra Todas as turmas e filtre por professor, turma, data ou horário.'],
+'organiza:material':['Disponibiliza materiais de estudo por turma.','Mostre o cadastro de título, link e turma destinatária.'],
+'organiza:ajustes':['Reúne as configurações e dados do usuário.','Mostre as opções disponíveis no perfil atual.'],
+'stocktech:alimentos':['Consulta e cadastro de alimentos do estoque.','Abra um alimento e mostre os dados disponíveis.'],
+'stocktech:historico':['Consulta movimentações de entrada e saída.','Mostre os registros anteriores e os dados de cada movimento.'],
+'stocktech:usuarios':['Gerencia os usuários autorizados do sistema.','Mostre a lista de usuários e seus perfis.'],
+'ecofood:situacoes':['Apresenta situações possíveis na leitura da carteirinha.','Mostre os estados de registro e como o PDV responde.'],
+'ecofood:provisoria':['Permite emitir uma carteirinha provisória.','Mostre o procedimento para um aluno sem a carteirinha.'],
+'ecofood:carteirinhas':['Organiza a impressão das carteirinhas.','Mostre a seleção de alunos para impressão.'],
+'ecofood:fotos':['Gerencia as imagens dos pratos.','Mostre as fotos disponíveis e a opção de substituição.'],
+'ecofood:fila':['Organiza a ordem de atendimento das turmas.','Mostre como consultar a ordem da fila.'],
+'ecofood:desperdicio':['Acompanha o desperdício por turma, complementando o Projeto Desperdício Zero já existente na escola.','Mostre os registros e a comparação entre turmas.'],
+'ecofood:alunos':['Consulta alunos e suas restrições alimentares.','Mostre como identificar uma restrição no cadastro.'],
+'ecofood:ajustes':['Reúne as configurações do sistema.','Mostre os parâmetros disponíveis para o perfil.']
+};
+const GUIA_ACAO={
+'organiza:inicio':'Mostre os avisos e os próximos prazos.','organiza:horario':'Escolha um dia e mostre as aulas.','organiza:trabalhos':'Abra uma atividade e marque como concluída.','organiza:desempenho':'Mostre as notas e a média.','organiza:minhas':'Mostre o cadastro de uma atividade ou prova.','organiza:avisos':'Mostre a criação e seleção das turmas.','organiza:eventos':'Abra um evento do calendário.','organiza:usuarios':'Mostre os perfis cadastrados.',
+'stocktech:painel':'Destaque os indicadores e alertas.','stocktech:entrada':'Mostre a leitura do código e os campos da entrega.','stocktech:saida':'Escolha um alimento e uma refeição.','stocktech:alertas':'Mostre validade e estoque baixo.','stocktech:compras':'Mostre os itens sugeridos.','stocktech:relatorio':'Abra o relatório semanal.','stocktech:ajustes':'Mostre o prazo de alerta.',
+'ecofood:pdv':'Simule a leitura de uma carteirinha.','ecofood:cozinha':'Mostre o total de refeições e a repetição.','ecofood:cardapio':'Abra um dia do cardápio.','ecofood:pesagem':'Mostre o formulário de registro de sobras.','ecofood:relatorios':'Mostre os indicadores disponíveis.','ecofood:mural':'Alterne o período do ranking.','ecofood:totem':'Mostre o cardápio do dia na TV.','ecofood:tablet':'Simule uma avaliação de refeição.'
+};
+const ROTEIRO_DEMO={
+organiza:[['aluno','inicio','Aluno: avisos e prazos'],['aluno','horario','Horário da turma'],['aluno','trabalhos','Checklist de trabalhos'],['aluno','desempenho','Notas e progresso'],['professor','minhas','Professor: cadastrar atividade'],['professor','material','Material de estudo'],['professor','avisos','Enviar aviso às turmas'],['coord','eventos','Coordenação: calendário'],['coord','usuarios','Gerenciar usuários']],
+stocktech:[['cozinha','painel','Cozinha: indicadores do estoque'],['cozinha','entrada','Registrar entrada e validade'],['cozinha','saida','Registrar saída por refeição'],['cozinha','alertas','Alertas de validade e estoque'],['cozinha','compras','Lista de compras'],['gestao','relatorio','Gestão: relatório semanal']],
+ecofood:[['pdv','pdv','PDV: leitura da carteirinha'],['cozinha','cozinha','Cozinha: refeições e repetição'],['cozinha','cardapio','Cardápio e fotos'],['cozinha','pesagem','Registro das sobras'],['gestao','desperdicio','Desperdício por turma'],['gestao','relatorios','Gestão: indicadores'],['gestao','win:totem','Totem do refeitório'],['gestao','win:tablet','Tablet de avaliação'],['gestao','win:mural','Mural do ranking']]
+};
+let colaPreferida=true;try{colaPreferida=localStorage.getItem('sim_cola')!=='0';}catch(e){}
+const CATALOGO_FUN={"organiza":[{"id":1,"p":"","t":"","n":"Tela de entrada","d":"Identifica usuário e senha e abre a interface conforme o perfil.","param":null},{"id":2,"p":"aluno","t":"ajustes","n":"Ajustes / Meu perfil","d":"Altera nome, e-mail, foto e senha; consulta turma, curso e disciplina; configura lembretes e testa notificações.","param":null},{"id":3,"p":"aluno","t":"ajustes","n":"Lembretes e compartilhamento","d":"Configura aviso antecipado e outro um dia antes do prazo. Compartilha atividades e avisos pelo WhatsApp e abre anexos.","param":null},{"id":4,"p":"aluno","t":"inicio","n":"Início — Aluno","d":"Mostra próxima prova, alterações de datas, prazos, avisos e atalhos.","param":null},{"id":5,"p":"aluno","t":"horario","n":"Horário de aula","d":"Horário de aula unificado: consulte o horário pessoal quando disponível ou todas as turmas, filtre por data, turma, horário e professor; localize professor pela aula prevista agora e próxima aula, incluindo substituições.","param":null},{"id":6,"p":"aluno","t":"trabalhos","n":"Trabalhos / atividades","d":"Lista pendências e concluídas, disciplinas e prazos.","param":null},{"id":7,"p":"aluno","t":"ativ","n":"Detalhes da atividade","d":"Exibe descrição, prazo, turma, anexo, professor e alteração de data; marca conclusão e compartilha.","param":null},{"id":8,"p":"aluno","t":"avisos","n":"Avisos","d":"Consulta avisos da turma ou gerais, novos e lidos; ordena e compartilha.","param":null},{"id":9,"p":"aluno","t":"eventos","n":"Calendário e eventos","d":"Consulta data, hora, local e descrição dos eventos.","param":null},{"id":10,"p":"aluno","t":"material","n":"Material de apoio","d":"Consulta materiais por disciplina e abre links de arquivos ou vídeos.","param":null},{"id":11,"p":"aluno","t":"desempenho","n":"Meu desempenho / Progresso","d":"Registra ou exclui notas pessoais de 0 a 10 e calcula média; não é diário oficial.","param":null},{"id":12,"p":"professor","t":"inicio","n":"Início — Professor","d":"Exibe atividades abertas, prazos e atalhos para cadastro, agenda e alunos.","param":null},{"id":13,"p":"professor","t":"horario","n":"Horário de aula","d":"Horário de aula unificado: consulte o horário pessoal quando disponível ou todas as turmas, filtre por data, turma, horário e professor; localize professor pela aula prevista agora e próxima aula, incluindo substituições.","param":null},{"id":14,"p":"professor","t":"minhas","n":"Minhas atividades","d":"Lista atividades do docente, prazos, tipos e turmas.","param":null},{"id":15,"p":"professor","t":"novaAtiv","n":"Nova atividade / Editar / Copiar","d":"Seleciona uma ou várias turmas, disciplina, título, tipo, prazo, período, descrição e link opcional. Publica ou publica e compartilha pelo WhatsApp. Edita uma atividade existente ou copia para outra turma; alterações de prazo podem ser registradas para avisar os alunos.","param":null},{"id":16,"p":"professor","t":"ativ","n":"Detalhes da atividade — Professor","d":"Mostra quantidade e proporção de alunos que marcaram conclusão; permite editar, copiar, excluir e compartilhar atividades próprias.","param":null},{"id":17,"p":"professor","t":"carga","n":"Agenda das turmas","d":"Consulta carga diária e semanal, provas e atividades para escolher prazo sem sobrecarregar a turma.","param":null},{"id":18,"p":"professor","t":"novoMat","n":"Material de apoio / Novo material","d":"Cadastra título, disciplina, tipo, período, turmas e link; guarda o endereço do arquivo. Gerencia materiais pela lista.","param":null},{"id":19,"p":"professor","t":"avisos","n":"Avisos da escola / Eventos","d":"Consulta e ordena avisos institucionais e eventos disponíveis; publicação institucional pela coordenação.","param":null},{"id":20,"p":"professor","t":"usuarios","n":"Meus alunos / Cadastrar aluno","d":"Consulta alunos, horários individuais e cadastro com turma, curso, login e senha.","param":"aluno"},{"id":21,"p":"coord","t":"inicio","n":"Início — Coordenação","d":"Painel com alunos, professores, atividades abertas, avisos e atalhos administrativos.","param":null},{"id":22,"p":"coord","t":"novoAviso","n":"Avisos / Novo aviso","d":"Cadastra tipo, título, texto e turmas. Sem marcação significa todas. Publica, inclui no calendário e compartilha via WhatsApp.","param":null},{"id":23,"p":"coord","t":"novoEvento","n":"Eventos / Novo evento","d":"Cadastra título, descrição, data, hora, local e tipo; consulta e exclui eventos na lista.","param":null},{"id":24,"p":"coord","t":"usuarios","n":"Usuários / Cadastrar usuário","d":"Lista e cadastra alunos, docentes e coordenação; define perfil, turma, curso, disciplina, login e senha.","param":null},{"id":25,"p":"coord","t":"inicio","n":"Importar alunos (arquivo local)","d":"Importa JSON, valida estrutura e duplicidades, ignora logins existentes e informa quantidades; dados locais.","param":null},{"id":26,"p":"coord","t":"todas","n":"Todas as atividades / Detalhes","d":"Consulta atividades dos professores, turmas, prazos e detalhes; permite administrar registros.","param":null},{"id":27,"p":"coord","t":"carga","n":"Agenda das turmas","d":"Consulta carga de atividades e provas por turma e data.","param":null},{"id":28,"p":"coord","t":"subst","n":"Substituições / Registrar substituição","d":"Seleciona data, turma, horários, professor substituto, disciplina e motivo; registra e consulta substituições.","param":null},{"id":29,"p":"coord","t":"horarioAluno","n":"Horário do aluno","d":"Na gestão, consulta diretamente o horário individual do aluno, por dia ou semana, com disciplinas, professores, intervalos e substituições.","param":null},{"id":29,"p":"coord","t":"horarioProfessor","n":"Horário do professor","d":"Na gestão, consulta diretamente a grade individual do professor, com disciplinas, turmas, horários livres e substituições.","param":null,"variant":"B"},{"id":20,"variant":"B","p":"professor","t":"horarioAluno","n":"Horário do aluno","d":"No perfil professor, consulta diretamente a grade de aulas de um aluno, por dia ou semana.","param":null},{"id":34,"p":"coord","t":"horario","n":"Horário de aula","d":"Horário de aula unificado: consulte o horário pessoal quando disponível ou todas as turmas, filtre por data, turma, horário e professor; localize professor pela aula prevista agora e próxima aula, incluindo substituições.","param":{"visao":"geral"}}],"stocktech":[{"id":1,"p":"","t":"","n":"Tela de entrada","d":"Login e senha, abre perfil cozinha ou gestão.","param":null},{"id":2,"p":"cozinha","t":"painel","n":"Cozinha","d":"Controla entradas, saídas, alertas, alimentos, compras e histórico.","param":null},{"id":3,"p":"gestao","t":"painel","n":"Gestão","d":"Acompanha estoque, relatórios, compras, alertas, histórico e usuários.","param":null},{"id":4,"p":"cozinha","t":"painel","n":"Painel","d":"Indicadores de estoque, itens em falta ou próximos do vencimento e atalhos.","param":null},{"id":5,"p":"cozinha","t":"entrada","n":"Entrada de alimentos","d":"Seleciona alimento por lista ou código de barras, quantidade, unidade, validade, fornecedor, nota e valor.","param":null},{"id":6,"p":"cozinha","t":"saida","n":"Saída de alimentos","d":"Escolhe refeição e quantidades; sugere consumo médio, converte unidades e registra baixa.","param":null},{"id":7,"p":"cozinha","t":"saidaRapida","n":"Saída rápida","d":"Preenche quantidades pela média da refeição atual, permitindo revisão antes de salvar.","param":null},{"id":8,"p":"cozinha","t":"alertas","n":"Alertas / perdas","d":"Identifica estoque baixo, validade próxima e vencimento; permite registrar perda do lote vencido.","param":null},{"id":9,"p":"cozinha","t":"alimentos","n":"Alimentos","d":"Busca alimentos, saldo, mínimo, unidade, categoria, código e embalagem.","param":null},{"id":10,"p":"cozinha","t":"alimento","n":"Detalhes do alimento","d":"Consulta saldo, lotes, validade e movimentações; oferece edição.","param":null},{"id":11,"p":"cozinha","t":"novoAlim","n":"Novo alimento / Editar alimento","d":"Cadastra nome, categoria, unidade, mínimo, preço, código, embalagem e foto; permite edição e exclusão.","param":null},{"id":12,"p":"cozinha","t":"compras","n":"Lista de compras","d":"Sugere reposição pelo mínimo, consumo semanal e saldo; imprime e compartilha.","param":null},{"id":13,"p":"gestao","t":"relatorio","n":"Relatório semanal","d":"Consolida consumo, perdas e saídas por refeição; permite compartilhar.","param":null},{"id":14,"p":"gestao","t":"historico","n":"Histórico","d":"Consulta entradas, saídas, perdas, datas, responsável e fornecedor ou refeição.","param":null},{"id":15,"p":"gestao","t":"usuarios","n":"Usuários","d":"Lista usuários, perfis, cargo e login; cadastra e exclui.","param":null},{"id":16,"p":"gestao","t":"ajustes","n":"Ajustes","d":"Altera nome, cargo, senha, antecedência dos alertas e tamanho de letra; testa notificação e restaura dados.","param":null},{"id":17,"p":"cozinha","t":"alimento","n":"Controle por lote e validade","d":"Saldo por entradas e saídas, baixa por validade mais próxima, perdas por lote e média de consumo.","param":null},{"id":18,"p":"cozinha","t":"entrada","n":"Leitura e persistência","d":"Leitor USB, câmera quando suportada ou seleção manual; registros armazenados localmente.","param":null}],"ecofood":[{"id":1,"p":"","t":"","n":"Tela de entrada","d":"Autentica usuário e senha; abre PDV, cozinha ou gestão.","param":null},{"id":2,"p":"","t":"","n":"Contexto do projeto","d":"EcoFood complementa o Projeto Desperdício Zero existente no IEMA Pleno de Coroatá, que incentiva reduzir desperdício por turma.","param":null},{"id":3,"p":"pdv","t":"pdv","n":"PDV — registro de refeições","d":"Lê carteirinha normal ou provisória, registra aluno, data, horário e refeição. Mostra foto, turma, restrições, situação, som e cor.","param":null},{"id":4,"p":"pdv","t":"situacoes","n":"Situações da leitura","d":"Demonstra liberação, repetição, duplicidade, provisória e código desconhecido.","param":null},{"id":5,"p":"pdv","t":"provisoria","n":"Carteirinha provisória","d":"Busca aluno por nome ou turma; emite código válido no dia e lista provisórias.","param":null},{"id":6,"p":"pdv","t":"carteirinhas","n":"Carteirinhas (imprimir)","d":"Exibe identificação, turma e código de barras para impressão de demonstração.","param":null},{"id":7,"p":"cozinha","t":"cozinha","n":"Painel da cozinha","d":"Mostra atendimento, fila, repetições e avaliações; libera repetição e registra sobras e desperdício por turma.","param":null},{"id":8,"p":"cozinha","t":"pesagem","n":"Pesagem das sobras","d":"Consulta histórico por data, refeição e prato em kg; lançamento no painel da cozinha com conversão de gramas.","param":null},{"id":9,"p":"cozinha","t":"cardapio","n":"Cardápio das 4 semanas","d":"Consulta ciclo, fotos, refeições, restrições e cardápios especiais.","param":null},{"id":10,"p":"cozinha","t":"editCard","n":"Editar cardápio","d":"Altera primeiro lanche, almoço, segundo lanche e opção de restrição do dia.","param":null},{"id":11,"p":"cozinha","t":"novoCard","n":"Cadastrar / Editar cardápio especial","d":"Define data, motivo, refeições e restrição; salva exceção ao ciclo.","param":null},{"id":12,"p":"cozinha","t":"fotos","n":"Fotos dos pratos","d":"Lista pratos, troca foto, retorna à padrão e edita descrição.","param":null},{"id":13,"p":"cozinha","t":"prato","n":"Novo prato / Editar prato","d":"Registra nome, tipo de refeição, descrição e foto; permite edição e exclusão quando disponível.","param":null},{"id":14,"p":"gestao","t":"relatorios","n":"Relatórios","d":"Indicadores de atendimento, ausência de registro, sobras, avaliações, cumprimento do cardápio, repetições e sugestões. Compartilha pelo WhatsApp.","param":null},{"id":15,"p":"gestao","t":"fila","n":"Ordem da fila","d":"Ordena turmas pelo desperdício do dia letivo anterior, menor primeiro, desempate por rodízio; consulta próximo dia.","param":null},{"id":16,"p":"gestao","t":"desperdicio","n":"Desperdício por turma","d":"Compara registros por dia, semana ou mês, total, média e turmas com menor e maior desperdício.","param":null},{"id":17,"p":"gestao","t":"mural","n":"Mural / Ranking","d":"Melhores e menos aceitos lanches e almoços, percentual Bom/Ótimo, média, fotos e quantidade de avaliações; dia, semana e mês.","param":null},{"id":18,"p":"gestao","t":"alunos","n":"Alunos e restrições","d":"Busca nome ou turma, consulta restrições e abre cadastro.","param":null},{"id":19,"p":"gestao","t":"novoAluno","n":"Cadastrar / Editar aluno","d":"Nome, turma, carteirinha, restrição e opções específicas; histórico e avaliações ao editar.","param":null},{"id":20,"p":"gestao","t":"pdv","n":"Acesso a funções operacionais","d":"Gestão acessa PDV, provisórias, carteirinhas, cozinha, cardápio, fotos, pesagem e telas externas.","param":null},{"id":21,"p":"gestao","t":"win:totem","n":"Totem do cardápio (TV)","d":"Exibe relógio, três refeições, fotos, horários, restrições, semana, repetição liberada e fila.","param":null},{"id":22,"p":"gestao","t":"win:tablet","n":"Tablet de avaliação","d":"Lê carteirinha, mostra prato, quatro notas, cumprimento do cardápio e sugestão opcional; confirma envio.","param":null},{"id":23,"p":"gestao","t":"win:mural","n":"Mural em tela cheia","d":"Ranking ampliado de lanches e almoços, filtros e indicadores.","param":null},{"id":24,"p":"gestao","t":"janelas","n":"Totem e tablet / janelas","d":"Acesso auxiliar às telas externas; use também os atalhos de Totem, Tablet e Mural.","param":null},{"id":25,"p":"gestao","t":"ajustes","n":"Ajustes","d":"Altera nome e senha, modo apresentação, som e cor do PDV, turmas da fila e opção de zerar registros do dia.","param":null},{"id":26,"p":"cozinha","t":"cozinha","n":"Repetição e controle de registros","d":"Libera ou encerra repetição; modo normal controla duplicidade, modo apresentação flexibiliza regras.","param":null},{"id":27,"p":"gestao","t":"desperdicio","n":"Dados e cálculos","d":"Pesos em kg, ranking por percentual Bom/Ótimo, média e quantidade; fila por desperdício e rodízio; armazenamento local.","param":null}]};
+let funcaoSelecionada=null,funcaoPendente=null;
+const normalFun=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function abrirCatalogo(){if(PROJ||geral)return;document.getElementById('catalogoFun').hidden=false;document.getElementById('buscaFuncao').value='';listarCatalogo();document.getElementById('buscaFuncao').focus();}
+function fecharCatalogo(){document.getElementById('catalogoFun').hidden=true;}
+const PERFIL_FUN={aluno:'ALUNO',professor:'PROFESSOR',coord:'GESTÃO',gestao:'GESTÃO',cozinha:'COZINHA',pdv:'PDV'};
+const tituloFuncao=f=>(PERFIL_FUN[f.p]||'GERAL')+': '+f.n;
+const numeroFuncao=f=>String(f.id).padStart(2,'0')+(f.variant||'');
+const FUN_STOP=new Set('a o as os de da do das dos e em no na nos nas para por com um uma que como qual quais eu quero gostaria ver mostrar abrir acessar consultar saber sobre me pode tem onde'.split(' '));
+const FUN_SIN={horario:['horarios','grade','agenda','aula','aulas'],aula:['aulas','horario','grade','disciplina'],professor:['professores','docente','docentes','prof','educador'],aluno:['alunos','estudante','estudantes','discente'],atividade:['atividades','trabalho','trabalhos','tarefa','tarefas'],prazo:['prazos','data','vencimento'],carteirinha:['cartao','cracha','codigo','identificacao'],desperdicio:['sobra','sobras','perda','perdas','resto'],validade:['vencimento','vencido','vencidos'],estoque:['saldo','almoxarifado','inventario'],comida:['alimento','alimentos','refeicao','prato'],nota:['notas','media','desempenho','progresso'],aviso:['avisos','comunicado','comunicados','notificacao']};
+function tokensFun(s){return normalFun(s).match(/[a-z0-9]+/g)?.filter(w=>!FUN_STOP.has(w))||[];}
+function radicalFun(w){return w.length>4?w.replace(/(?:oes|aes)$/,'ao').replace(/s$/,''):w;}
+function rankFun(lista,busca){const q=tokensFun(busca);if(!q.length)return lista.map(f=>({f,score:0,matched:0}));if(q.length===1&&/^\d+$/.test(q[0]))return lista.filter(f=>f.id===Number(q[0])).map(f=>({f,score:100,matched:1}));const frase=q.map(radicalFun).join(' ');const scored=lista.map(f=>{const title=tokensFun(f.n),desc=tokensFun(f.d),profile=tokensFun(({professor:'professor docente',aluno:'aluno estudante',coord:'coordenacao gestao gestor administracao',cozinha:'cozinha merenda',gestao:'gestao administrador',pdv:'pdv refeitorio'})[f.p]||f.p),stem=x=>x.map(radicalFun);const titleS=stem(title),descS=stem(desc),profS=stem(profile);let score=0,matched=0,direct=0;for(const w of q){const root=radicalFun(w),aliases=new Set((FUN_SIN[w]||FUN_SIN[root]||[]).map(radicalFun));for(const [k,v] of Object.entries(FUN_SIN))if(v.some(x=>radicalFun(x)===root))aliases.add(radicalFun(k));let s=0;if(titleS.includes(root))s=12;else if(profS.includes(root))s=8;else if(descS.includes(root))s=5;else if(w.length>=3&&titleS.some(x=>x.startsWith(root)))s=8;else if(w.length>=3&&descS.some(x=>x.startsWith(root)))s=3;if(s)direct++;else if(titleS.some(x=>aliases.has(x)))s=4;else if(profS.some(x=>aliases.has(x)))s=3;else if(descS.some(x=>aliases.has(x)))s=1.5;if(s){matched++;score+=s;}}if(titleS.join(' ').includes(frase))score+=16;if(q.some(w=>['gestao','coordenacao','gestor','administracao'].includes(w))&&['coord','gestao'].includes(f.p))score+=35;if(q.includes('professor')&&f.p==='professor')score+=8;if(matched===q.length)score+=18;if(direct===q.length)score+=12;return {f,score,matched,direct};}).filter(x=>x.matched>0);return scored.sort((a,b)=>b.matched-a.matched||b.score-a.score||a.f.id-b.f.id);}
+function listarCatalogo(){const box=document.getElementById('catalogoLista'),busca=document.getElementById('buscaFuncao').value,results=rankFun(CATALOGO_FUN[app],busca),q=tokensFun(busca);document.getElementById('catalogoProjeto').textContent=NOME[app]+' • '+(q.length?results.length+' resultado(s)':CATALOGO_FUN[app].length+' funcionalidades');box.replaceChildren();for(const [i,x] of results.entries()){const f=x.f,b=document.createElement('button');b.type='button';b.className='resultadoFun';const title=document.createElement('strong');title.textContent=numeroFuncao(f)+' · '+tituloFuncao(f);b.append(title);if(q.length&&i===0){const hint=document.createElement('small');hint.className='melhorFun';hint.textContent='Mais relevante';b.append(hint);}if(q.length){const d=document.createElement('span');d.textContent=f.d;b.append(d);}b.title=f.d;b.onclick=()=>selecionarFuncao(f);box.append(b);}if(!results.length)box.textContent='Nenhuma função encontrada. Tente outra palavra ou frase.';}
+function selecionarFuncao(f){fecharCatalogo();funcaoSelecionada={...f,a:app};funcaoPendente=null;document.getElementById('colaCatalogoTitulo').textContent=numeroFuncao(f)+' · '+tituloFuncao(f);document.getElementById('colaCatalogoTexto').textContent=f.d;if(document.body.classList.contains('principalCheia')){definirCola(true);document.getElementById('colaCatalogo').hidden=true;}else document.getElementById('colaCatalogo').hidden=false;
+if(!f.t){if(f.id===1)cmd({cmd:'sair'});aplicarColaFuncao();return;}if(f.t.startsWith('win:')){cmd({cmd:'modo',modo:f.t.slice(4)});aplicarColaFuncao();return;}funcaoPendente={...f,a:app};if(INFO[app]?.perfil===f.p)completarFuncao(app,INFO[app]);else cmd({cmd:'perfil',perfil:f.p});aplicarColaFuncao();}
+function completarFuncao(a,info){const f=funcaoPendente;if(!f||f.a!==a||info?.perfil!==f.p)return;funcaoPendente=null;if(a==='ecofood')modo='sistema';mostrarPalco();frameDe(a)?.postMessage({sim:'funcao',tela:f.t,param:f.param},'*');}
+function aplicarColaFuncao(){const f=funcaoSelecionada;if(!f||f.a!==app)return;document.getElementById('guiaTitulo').textContent=numeroFuncao(f)+' · '+tituloFuncao(f);document.getElementById('guiaTexto').textContent=f.d;}
+let passoPendente=null;
+function abrirPasso(a,p){if(PROJ||a!==app)return;funcaoSelecionada=null;funcaoPendente=null;passoPendente=null;const [perfil,destino]=p;if(destino.startsWith('win:')){cmd({cmd:'modo',modo:destino.slice(4)});return;}
+if(INFO[a]?.perfil===perfil){cmd({cmd:'tela',tela:destino});return;}
+passoPendente={a,perfil,destino};cmd({cmd:'perfil',perfil});}
+function completarPasso(a,info){const p=passoPendente;if(!p||p.a!==a||a!==app)return;if(info?.perfil!==p.perfil)return;passoPendente=null;cmd({cmd:'tela',tela:p.destino});}
+function preencherPassos(a,m,i,t){const ol=document.getElementById('guiaPassos');ol.replaceChildren();const seq=ROTEIRO_DEMO[a]||[];let idx=seq.findIndex(p=>m!=='sistema'?p[1]==='win:'+m:p[0]===i?.perfil&&p[1]===t);const proximos=seq.slice(idx+1,idx+4);ol.start=idx+2;if(!proximos.length){const li=document.createElement('li');li.textContent='Conclua destacando os benefícios do projeto e abra espaço para perguntas.';ol.append(li);return;}for(const [j,p] of proximos.entries()){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='passoBtn';b.textContent=(idx+2+j)+'. '+p[2]+' →';b.title='Ir diretamente para '+p[2];b.onclick=()=>abrirPasso(a,p);li.append(b);ol.append(li);}}
+
+let guiaAssinatura='';
+function atualizarGuia(){if(PROJ||!document.body.classList.contains('principalCheia'))return;const {app:a,modo:m,info:i}=EST;document.body.dataset.guia=retrato(chave())?'cel':'pc';const emDisp=a==='ecofood'&&m!=='sistema',t=emDisp?m:(i?.tela||''),nav=i?.menu||[],perfis=i?.perfis||[];const sig=JSON.stringify([a,m,i?.perfil,t,nav,perfis]);if(sig===guiaAssinatura)return;guiaAssinatura=sig;
+const P=document.getElementById('guiaPerfis'),T=document.getElementById('guiaTelas');P.replaceChildren();T.replaceChildren();
+function titulo(el,txt){const h=document.createElement('h4');h.textContent=txt;el.append(h);}
+function botao(el,txt,on,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on));b.onclick=fn;el.append(b);}
+titulo(P,'Trocar perfil diretamente');botao(P,'Tela de entrada',!i?.perfil&&!emDisp,()=>cmd({cmd:'sair'}));for(const p of perfis)botao(P,PERFIL[p.perfil]||p.perfil,i?.perfil===p.perfil&&!emDisp,()=>cmd({cmd:'perfil',perfil:p.perfil}));
+titulo(T,'Navegação rápida');if(emDisp)botao(T,'Voltar ao sistema',false,()=>cmd({cmd:'modo',modo:'sistema'}));if(!i?.perfil&&!emDisp)titulo(T,'Escolha um perfil para acessar suas funções');
+for(const n of nav){if(n[0]==='#'){titulo(T,n[1]);continue;}const on=n[0].startsWith('win:')?emDisp&&m===n[0].slice(4):!emDisp&&t===n[0];botao(T,(ICO[n[1]]||'•')+' '+n[2],on,()=>cmd({cmd:'tela',tela:n[0]}));}
+if(a==='ecofood'){titulo(T,'Telas externas');for(const [k,label] of [['totem','Totem'],['tablet','Tablet'],['mural','Mural']])if(!nav.some(n=>n[0]==='win:'+k))botao(T,label,m===k,()=>cmd({cmd:'modo',modo:k}));}
+const key=a+':'+t,extra=GUIA_EXTRA[key],name=emDisp?DISP[m].rot.split('– ')[1]:(nav.find(n=>n[0]===t)?.[2]||t||'Tela de entrada');
+document.getElementById('guiaTitulo').textContent=NOME[a]+' — '+name;
+document.getElementById('guiaTexto').textContent=extra?.[0]||FALA[key]||FALA[a+':']||'Explore a função selecionada.';
+document.getElementById('guiaAcao').textContent=extra?.[1]||GUIA_ACAO[key]||(!t?'Escolha um perfil de demonstração usando os botões, sem precisar digitar a senha.':'Mostre os campos e as ações disponíveis nesta tela.');
+preencherPassos(a,m,i,t);if(funcaoSelecionada?.a===a&&(funcaoPendente||funcaoSelecionada.t===t||funcaoSelecionada.t==='win:'+m||!funcaoSelecionada.t||funcaoSelecionada.t==='saidaRapida'&&t==='saida'))aplicarColaFuncao();requestAnimationFrame(()=>ajustar(false));}
+
+function definirGuia(on){if(PROJ)return;document.body.classList.toggle('guiaAberto',!!on);const b=document.getElementById('bGuiaToggle');b.textContent=on?'✕ Ocultar botões':'☰ Botões';b.setAttribute('aria-expanded',String(!!on));if(on){guiaAssinatura='';atualizarGuia();}requestAnimationFrame(()=>ajustar(false));}
+function alternarGuia(){definirGuia(!document.body.classList.contains('guiaAberto'));}
+function definirCola(on,salvar=true){if(PROJ)return;if(salvar){colaPreferida=!!on;try{localStorage.setItem('sim_cola',on?'1':'0');}catch(e){}}document.body.classList.toggle('colaAberta',!!on);const b=document.getElementById('bColaToggle');b.textContent=on?'✕ Ocultar cola':'▤ Cola das telas';b.setAttribute('aria-expanded',String(!!on));if(on){guiaAssinatura='';atualizarGuia();}requestAnimationFrame(()=>ajustar(false));}
+let principalFullNativo=false;
+function cheiaPrincipal(){if(PROJ||geral)return;document.body.classList.add('principalCheia');definirGuia(false);definirCola(colaPreferida,false);guiaAssinatura='';atualizarGuia();requestAnimationFrame(()=>ajustar(false));if(!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{principalFullNativo=true;}).catch(()=>{});}}
+function voltarMenuPrincipal(){if(PROJ)return;document.body.classList.remove('principalCheia');definirGuia(false);definirCola(false,false);principalFullNativo=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});requestAnimationFrame(()=>ajustar(false));}
+document.addEventListener('fullscreenchange',()=>{if(!PROJ&&document.body.classList.contains('principalCheia')&&document.fullscreenElement)principalFullNativo=true;else if(!PROJ&&principalFullNativo&&!document.fullscreenElement)voltarMenuPrincipal();});
+document.addEventListener('keydown',e=>{if(!PROJ&&e.key==='Escape'&&document.body.classList.contains('principalCheia'))voltarMenuPrincipal();});
+
+/* tela cheia na plateia: pedido pelo apresentador (delegação) ou no 1º clique na janela da plateia */
+function atualizarControles(){const ativo=!!(projecao&&!projecao.closed), b=document.getElementById('bProj'),full=document.getElementById('bFull'),status=document.getElementById('projStatus');if(!b||!full||!status)return;b.textContent=ativo?'■ Encerrar projeção':'▣ Abrir segunda tela';b.classList.toggle('ativo',ativo);b.classList.toggle('prim',!ativo);full.disabled=!ativo;const segundo=document.getElementById('bSegundaTela');segundo.classList.toggle('on',ativo);segundo.setAttribute('aria-pressed',String(ativo));segundo.title=ativo?'Encerrar projeção na segunda tela':'Abrir projeção na segunda tela';const capaBtn=document.getElementById('bCapaProjeto'),demoBtn=document.getElementById('bDemoProjeto');capaBtn.disabled=geral;demoBtn.disabled=geral;document.getElementById('bCheiaPrincipal').disabled=geral;const capaMenu=document.getElementById('bCapaMenu');capaMenu.disabled=geral;capaMenu.textContent='▧ Capa — '+(NOME[EST.app]||'projeto selecionado');capaMenu.classList.toggle('prim',!geral&&comCapa);capaBtn.classList.toggle('prim',!geral&&comCapa);demoBtn.classList.toggle('prim',!geral&&!comCapa);demoBtn.textContent='▶ Protótipo';document.getElementById('estadoDemo').textContent=geral?'Abertura institucional':(NOME[EST.app]+' · '+(comCapa?'Capa':'Protótipo'));status.classList.toggle('live',ativo);status.querySelector('span').textContent=ativo?'Segunda tela aberta':'Segunda tela desconectada';atualizarResumoMenu();}
+function plateiaCheia(){if(!projecao||projecao.closed)return;try{projecao.focus();projecao.postMessage({simCheia:true},{targetOrigin:'*',delegate:'fullscreen'});}catch(e){try{projecao.postMessage({simCheia:true},'*');}catch(_) {}}}
+/* abertura (antes de escolher o projeto) */
+var geral = true;
+let abT = null;
+function aberturaVisual(on) { const a = document.getElementById('abertura'); clearTimeout(abT);
+  if (on) { document.body.classList.add('geral'); a.offsetWidth; a.classList.remove('saindo'); }
+  else { a.classList.add('saindo'); abT = setTimeout(() => { document.body.classList.remove('geral'); a.classList.remove('saindo'); }, 900); }
+  const b = document.getElementById('bAbert'); if (b) b.classList.toggle('on', on); }
+function abertura(on) { geral = on;if(on&&!PROJ)abrirEtapa(1); if (on) { comCapa = true; marcaCapa(); if (projecao && !projecao.closed) projecao.postMessage({ simCapa: true }, '*'); }
+  if (projecao && !projecao.closed) { projecao.postMessage({ simGeral: on }, '*'); aberturaVisual(on); document.getElementById('bAbert').classList.toggle('on', on); desenharApres(); }
+  else aberturaVisual(on); }
+function escolher(a) { if(PROJ||!NOME[a])return;passoPendente=null;funcaoSelecionada=null;funcaoPendente=null;fecharCatalogo();document.getElementById('colaCatalogo').hidden=true;geral=false;comCapa=true;definirOrientacao(a==='organiza'?'retrato':'paisagem');cmd({cmd:'app',app:a});aberturaVisual(false);marcaCapa();enviarEstadoPlateia();pedirEspelho();atualizarResumoMenu();abrirEtapa(projecao&&!projecao.closed?3:2); }
+function mostrarCapaProjeto(){if(PROJ||geral)return;comCapa=true;marcaCapa();enviarEstadoPlateia();}
+function mostrarDemoProjeto(){if(PROJ||geral)return;comCapa=false;marcaCapa();enviarEstadoPlateia();pedirEspelho();if(etapaAtual!==4)abrirEtapa(3);}
+function alternarDemonstracao(){if(comCapa)mostrarDemoProjeto();else mostrarCapaProjeto();}
+
+/* capa x protótipo na plateia */
+function transmitir() { comCapa = !comCapa; marcaCapa(); if (projecao && !projecao.closed) {projecao.postMessage({ simCapa: comCapa }, '*');pedirEspelho();} }
+function marcaCapa() { document.body.classList.toggle('capa', comCapa); desenharApres(); }
+let capaT = null;
+function capaNaPlateia(on) { const c = document.getElementById('capa'); clearTimeout(capaT);
+  if (on) { c.classList.add('vis'); c.offsetWidth; c.classList.remove('saindo'); document.body.classList.add('comCapa'); }
+  else { c.classList.add('saindo'); capaT = setTimeout(() => { c.classList.remove('vis'); document.body.classList.remove('comCapa'); setTimeout(() => ajustar(false), 50); }, 900); } }
+
+/* cronômetro: regressivo (cores) + tempo decorrido; a plateia vê o regressivo no canto */
+let cT = 0, cI = null;
+const total = () => Math.max(1, +document.getElementById('durMin').value || 10) * 60;
+const mmss = x => { const n = Math.abs(x); return (x < 0 ? '-' : '') + String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+const hhmmss = x => [Math.floor(x / 3600), Math.floor(x % 3600 / 60), x % 60].map(v => String(v).padStart(2, '0')).join(':');
+function corDe(rest, tot) { const p = rest / tot; return p > .5 ? 'cr-verde' : p > .25 ? 'cr-amarelo' : 'cr-vermelho cr-pisca'; }
+function cronoMostra() {
+  const tot = total(), rest = tot - cT, c = document.getElementById('crono');
+  c.innerHTML = seg7(mmss(Math.max(rest, 0))); c.className = 'crono ' + corDe(rest, tot);
+  const q = document.getElementById('rgQ'); if (q) { q.innerHTML = c.innerHTML; q.className = 'q ' + corDe(rest, tot); document.getElementById('rgDec').textContent = hhmmss(cT); }
+  document.getElementById('decor').textContent = hhmmss(cT);
+  if (projecao && !projecao.closed) projecao.postMessage({ simTempo: { rest, tot, dec: cT, vis: cI !== null || cT > 0 } }, '*');
+}
+function cronoIni() { plateiaCheia(); if (!cI) { cI = setInterval(() => { cT++; cronoMostra(); }, 1000); cronoMostra(); } }
+function cronoPausa() { clearInterval(cI); cI = null; cronoMostra(); }
+function cronoZera() { clearInterval(cI); cI = null; cT = 0; cronoMostra(); }
+/* relógio digital de 7 segmentos (desenhado, funciona sem internet) */
+const SEG = { '0':'abcdef', '1':'bc', '2':'abged', '3':'abgcd', '4':'fgbc', '5':'afgcd', '6':'afgedc', '7':'abc', '8':'abcdefg', '9':'abcfgd' };
+const POL = { a:'6,0 34,0 28,6 12,6', b:'35,1 35,33 30,30 30,7', c:'35,37 35,69 30,63 30,40', d:'6,70 34,70 28,64 12,64', e:'5,37 5,69 10,63 10,40', f:'5,1 5,33 10,30 10,7', g:'7,35 12,31 28,31 33,35 28,39 12,39' };
+function seg7(txt) { let x = 0, g = '';
+  for (const ch of txt) {
+    if (ch === ':') { g += `<circle cx="${x+7}" cy="22" r="4.5"/><circle cx="${x+7}" cy="50" r="4.5"/>`; x += 16; continue; }
+    if (ch === '-') { g += `<polygon transform="translate(${x},0)" points="${POL.g}"/>`; x += 46; continue; }
+    const on = SEG[ch] || '';
+    for (const k of 'abcdefg') g += `<polygon transform="translate(${x},0) skewX(-6)" points="${POL[k]}" ${on.includes(k) ? '' : 'fill-opacity=".13"'}/>`;
+    x += 46; }
+  return `<svg viewBox="-4 -2 ${x + 4} 74" fill="currentColor">${g}</svg>`; }
+function capaPlateia() { document.getElementById('capaLogo').src = LOGO[app]; const g = GRUPO[app];
+  document.getElementById('capaTxt').innerHTML = `<b>${g[1]}</b>TCC IEMA 2026 • ${g[0]} • Design Thinking`; document.documentElement.style.setProperty('--cor', COR[app]); }
+function tempoPlateia(t) { const el = document.getElementById('cronoP');
+  const dec = t.dec >= 3600 ? hhmmss(t.dec) : mmss(t.dec);
+  el.innerHTML = `<div class="rel ${corDe(t.rest, t.tot)}"><small>Tempo</small>${seg7(dec)}</div>`;
+  el.className = t.vis ? 'vis' : ''; }
+
+/* versão e aviso de atualização (só com internet) */
+document.getElementById('ver').textContent = BUILD.startsWith('__') ? (location.protocol.startsWith('http') ? 'online' : 'teste') : `v${BUILD} • ${DATA}`;
+const ZIP = 'https://github.com/ELBSILVA/simulador-tcc-iema/releases/latest/download/Simulador_TCC_IEMA_2026.zip';
+if (!PROJ && navigator.onLine && !BUILD.startsWith('__')) {
+  fetch('https://api.github.com/repos/ELBSILVA/simulador-tcc-iema/releases/latest').then(r => r.json()).then(j => {
+    const n = parseInt(String(j.tag_name || '').replace(/\D/g, ''), 10);
+    if (n > parseInt(BUILD, 10)) { const a = document.getElementById('aviso');
+      a.innerHTML = `Há uma versão nova do simulador (versão ${n}). <a href="${ZIP}">Baixar o zip atualizado</a><button onclick="this.parentNode.style.display='none'">✕</button>`; a.style.display = 'block'; }
+  }).catch(() => {});
+}
+
+/* início */
+if (PROJ) { document.addEventListener('fullscreenchange',atualizarAjudaCheia);window.addEventListener('resize',atualizarAjudaCheia);entrarTelaCheia();dimensionarProjecao();capaPlateia(); document.body.classList.add('comCapa'); document.body.classList.add('geral'); document.getElementById('palco').innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:#17191e;font:600 22px Segoe UI,Arial;text-align:center;padding:30px">Conectando à tela principal…<br><small style="display:block;margin-top:12px;color:#aab0ba;font-size:14px">A demonstração aparecerá aqui automaticamente.</small></div>'; document.addEventListener('keydown',e=>{if(e.key==='F11')return;if(e.key==='Enter'&&!navegadorEmTelaCheia())entrarTelaCheia(true);}); try { window.opener && window.opener.postMessage({ simPronta: true }, '*'); setInterval(()=>{try{window.opener&&window.opener.postMessage({simNeedMirror:true},'*');}catch(e){}},1200); } catch (e) {} }
+else { try { const s = localStorage.getItem('simulador_app'); if (DISP[s]) app = s; } catch (e) {} EST.app = app; mostrarPalco(); desenharLado(); cronoMostra(); aberturaVisual(true); atualizarControles(); atualizarOrientacao(); abrirEtapa(0); }
+</script>
+</body>
+</html>
