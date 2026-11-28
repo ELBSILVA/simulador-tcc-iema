@@ -384,6 +384,10 @@ body:not(.proj) #abertura .rod{font-size:12px}
 body:not(.proj) #abertura .rod b{font-size:14px}
 }
 @media(max-height:450px) and (max-width:1000px){body:not(.proj):not(.principalCheia) #barraDemonstracao{height:58px}body:not(.proj):not(.principalCheia) #palco,body:not(.proj):not(.principalCheia) #abertura{bottom:58px!important}#barraDemonstracao .barraGrupo{grid-template-rows:12px 30px}#barraDemonstracao .barraBotoes button{height:30px}}
+/* Mobile: somente tela principal */
+#lado .etapa[data-step="2"],#lado .atalhosProj,#barraDemonstracao .barraConexao,#barraDemonstracao .barraGrupo:has(#bOrientAuto),#barraDemonstracao .barraGrupo:has([onclick*="definirOrientacao"]){display:none!important}
+#barraDemonstracao{grid-template-columns:minmax(0,1fr)!important}
+#barraDemonstracao .barraGrupo{max-width:440px;width:100%;justify-self:center}
 </style>
 </head>
 <body>
@@ -406,8 +410,8 @@ body:not(.proj) #abertura .rod b{font-size:14px}
 
       <button class="acao" onclick="abrirEtapa(3)">Continuar para perfil ›</button>
     </div></section>
-    <section class="etapa" data-step="3"><button class="etapaHead" onclick="alternarEtapa(3)" aria-expanded="false"><span class="num">03</span><span class="etapaNome">Perfil de acesso<small id="resPerfil">Escolha um perfil</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="perfis"></div></div></section>
-    <section class="etapa" data-step="4"><button class="etapaHead" onclick="alternarEtapa(4)" aria-expanded="false"><span class="num">04</span><span class="etapaNome"><span id="titTelas">Navegar nas telas</span><small id="resTela">Nenhuma tela escolhida</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="telas"></div></div></section>
+    <section class="etapa" data-step="3"><button class="etapaHead" onclick="alternarEtapa(3)" aria-expanded="false"><span class="num">02</span><span class="etapaNome">Perfil de acesso<small id="resPerfil">Escolha um perfil</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="perfis"></div></div></section>
+    <section class="etapa" data-step="4"><button class="etapaHead" onclick="alternarEtapa(4)" aria-expanded="false"><span class="num">03</span><span class="etapaNome"><span id="titTelas">Navegar nas telas</span><small id="resTela">Nenhuma tela escolhida</small></span><span class="chev">›</span></button><div class="etapaBody" hidden><div class="lista" id="telas"></div></div></section>
   </div>
   <div class="base"><div class="atalhosProj"><button id="atalhoProj" onclick="abrirEtapa(2)" title="Controles da projeção">▣ Projeção</button><button id="atalhoFull" onclick="plateiaCheia()" disabled title="Tela cheia somente na segunda tela">⛶ Tela cheia</button></div><button class="acao" onclick="cmd({cmd:'recarregar'})">↻ Recarregar aplicativo</button><div class="ver">F8 encerra · senha de teste 1234 · <span id="ver"></span></div></div>
 </aside>
@@ -507,7 +511,7 @@ function moldura(k, miolo) {
   const d = DISP[k];
   return `<div class="moldura"><div class="tela" style="width:${d.w}px;height:${d.h}px">${d.tipo==='cel'?'<div class="sb"><span class="hr"></span><div class="ilha"></div><span class="ic">▂▄▆ <span class="bat"><i></i></span></span></div>':''}${miolo}</div></div>${d.tipo==='mon'?'<div class="pe"></div><div class="base"></div>':''}`;
 }
-const fonte = k => { const [u, h] = DISP[k].src.split('#'); return location.protocol.startsWith('http') ? u + '?v=20261128mobile-' + Math.floor(Date.now() / 60000) + (h ? '#' + h : '') : DISP[k].src; };
+const fonte = k => { const [u, h] = DISP[k].src.split('#'); return location.protocol.startsWith('http') ? u + '?v=20261128mobile2-' + Math.floor(Date.now() / 60000) + (h ? '#' + h : '') : DISP[k].src; };
 const altApp = k => DISP[k].tipo === 'cel' ? DISP[k].h - 40 : DISP[k].h;
 function criar(k) {
   const d = DISP[k], el = document.createElement('div');
@@ -582,7 +586,7 @@ document.addEventListener('fullscreenchange', () => {dimensionarProjecao();ajust
 /* ================= CONTROLE: painel lateral ================= */
 let EST = { app, modo, info: null };
 let etapaAtual=0;
-function abrirEtapa(n){if(PROJ)return;etapaAtual=n;document.querySelectorAll('#lado .etapa').forEach(el=>{const on=Number(el.dataset.step)===n;el.querySelector('.etapaHead').setAttribute('aria-expanded',String(on));el.querySelector('.etapaBody').hidden=!on;});}
+function abrirEtapa(n){if(PROJ)return;if(n===2)n=3;etapaAtual=n;document.querySelectorAll('#lado .etapa').forEach(el=>{const on=Number(el.dataset.step)===n;el.querySelector('.etapaHead').setAttribute('aria-expanded',String(on));el.querySelector('.etapaBody').hidden=!on;});}
 function alternarEtapa(n){abrirEtapa(etapaAtual===n?0:n);}
 function atualizarResumoMenu(){if(PROJ)return;const info=EST.info||{},get=id=>document.getElementById(id),ativo=!!(projecao&&!projecao.closed);get('resProjeto').textContent=geral?'Abertura institucional':NOME[EST.app]||'Nenhum selecionado';get('resProj').textContent=ativo?'Segunda tela aberta':'Segunda tela fechada';get('resPerfil').textContent=info.perfil?(info.usuario||info.perfil):'Tela de entrada';get('resTela').textContent=info.tela?((info.menu||[]).find(x=>x[0]===info.tela)?.[2]||info.tela):'Nenhuma tela escolhida';get('atalhoFull').disabled=!ativo;}
 function cmd(c) { if(PROJ)return;if(c.cmd==='tela'&&!funcaoPendente)funcaoSelecionada=null;executar(c);if(c.cmd==='perfil')abrirEtapa(4);else if(c.cmd==='sair')abrirEtapa(3);else if(c.cmd==='tela')abrirEtapa(4); }
@@ -632,14 +636,14 @@ setInterval(()=>{if(!PROJ&&projecao&&!projecao.closed)pedirEspelho();},1800);
 
 /* ================= PROJEÇÃO NA 2ª TELA ================= */
 let projecao = null;
-async function projetar() {
+async function projetar() { return;
   if (projecao && !projecao.closed) { projecao.close(); return; }
   let feat = `popup,fullscreen=yes,left=${screen.availLeft||0},top=${screen.availTop||0},width=${screen.availWidth||1280},height=${screen.availHeight||760}`;
   try {                                       // se o navegador permitir, já abre na outra tela
     if ('getScreenDetails' in window) { const sd = await window.getScreenDetails(); const outra = sd.screens.find(s => s !== sd.currentScreen);
       if (outra) feat = `popup,fullscreen=yes,left=${outra.left},top=${outra.top},width=${outra.width},height=${outra.height}`; }
   } catch (e) {}
-  projecao = window.open(location.href.split('?')[0].split('#')[0] + '?projecao&v=20261128mobile', 'tcc_projecao', feat);
+  projecao = window.open(location.href.split('?')[0].split('#')[0] + '?projecao&v=20261128mobile2', 'tcc_projecao', feat);
   if (!projecao) { alert('O navegador bloqueou a janela. Permita pop-ups para este arquivo e tente de novo.'); return; }
   // O palco principal permanece ativo; a plateia não executa aplicativos.
   document.body.classList.add('apresentando'); marcaCapa(); mostrarPalco(); enviarEstadoPlateia(); pedirEspelho();
@@ -737,7 +741,7 @@ document.addEventListener('keydown',e=>{if(!PROJ&&e.key==='Escape'&&document.bod
 
 /* tela cheia na plateia: pedido pelo apresentador (delegação) ou no 1º clique na janela da plateia */
 function atualizarControles(){const ativo=!!(projecao&&!projecao.closed), b=document.getElementById('bProj'),full=document.getElementById('bFull'),status=document.getElementById('projStatus');if(!b||!full||!status)return;b.textContent=ativo?'■ Encerrar projeção':'▣ Abrir segunda tela';b.classList.toggle('ativo',ativo);b.classList.toggle('prim',!ativo);full.disabled=!ativo;const segundo=document.getElementById('bSegundaTela');segundo.classList.toggle('on',ativo);segundo.setAttribute('aria-pressed',String(ativo));segundo.title=ativo?'Encerrar projeção na segunda tela':'Abrir projeção na segunda tela';const capaBtn=document.getElementById('bCapaProjeto'),demoBtn=document.getElementById('bDemoProjeto');capaBtn.disabled=geral;demoBtn.disabled=geral;document.getElementById('bCheiaPrincipal').disabled=geral;const capaMenu=document.getElementById('bCapaMenu');capaMenu.disabled=geral;capaMenu.textContent='▧ Capa — '+(NOME[EST.app]||'projeto selecionado');capaMenu.classList.toggle('prim',!geral&&comCapa);capaBtn.classList.toggle('prim',!geral&&comCapa);demoBtn.classList.toggle('prim',!geral&&!comCapa);demoBtn.textContent='▶ Protótipo';document.getElementById('estadoDemo').textContent=geral?'Abertura institucional':(NOME[EST.app]+' · '+(comCapa?'Capa':'Protótipo'));status.classList.toggle('live',ativo);status.querySelector('span').textContent=ativo?'Segunda tela aberta':'Segunda tela desconectada';atualizarResumoMenu();}
-function plateiaCheia(){if(!projecao||projecao.closed)return;try{projecao.focus();projecao.postMessage({simCheia:true},{targetOrigin:'*',delegate:'fullscreen'});}catch(e){try{projecao.postMessage({simCheia:true},'*');}catch(_) {}}}
+function plateiaCheia(){return;if(!projecao||projecao.closed)return;try{projecao.focus();projecao.postMessage({simCheia:true},{targetOrigin:'*',delegate:'fullscreen'});}catch(e){try{projecao.postMessage({simCheia:true},'*');}catch(_) {}}}
 /* abertura (antes de escolher o projeto) */
 var geral = true;
 let abT = null;
@@ -748,7 +752,7 @@ function aberturaVisual(on) { const a = document.getElementById('abertura'); cle
 function abertura(on) { geral = on;if(on&&!PROJ)abrirEtapa(1); if (on) { comCapa = true; marcaCapa(); if (projecao && !projecao.closed) projecao.postMessage({ simCapa: true }, '*'); }
   if (projecao && !projecao.closed) { projecao.postMessage({ simGeral: on }, '*'); aberturaVisual(on); document.getElementById('bAbert').classList.toggle('on', on); desenharApres(); }
   else aberturaVisual(on); }
-function escolher(a) { if(PROJ||!NOME[a])return;passoPendente=null;funcaoSelecionada=null;funcaoPendente=null;fecharCatalogo();document.getElementById('colaCatalogo').hidden=true;geral=false;comCapa=true;definirOrientacao(a==='organiza'?'retrato':'paisagem');cmd({cmd:'app',app:a});aberturaVisual(false);marcaCapa();enviarEstadoPlateia();pedirEspelho();atualizarResumoMenu();abrirEtapa(projecao&&!projecao.closed?3:2); }
+function escolher(a) { if(PROJ||!NOME[a])return;passoPendente=null;funcaoSelecionada=null;funcaoPendente=null;fecharCatalogo();document.getElementById('colaCatalogo').hidden=true;geral=false;comCapa=true;definirOrientacao(a==='organiza'?'retrato':'paisagem');cmd({cmd:'app',app:a});aberturaVisual(false);marcaCapa();enviarEstadoPlateia();pedirEspelho();atualizarResumoMenu();abrirEtapa(3); }
 function mostrarCapaProjeto(){if(PROJ||geral)return;comCapa=true;marcaCapa();enviarEstadoPlateia();}
 function mostrarDemoProjeto(){if(PROJ||geral)return;comCapa=false;marcaCapa();enviarEstadoPlateia();pedirEspelho();if(etapaAtual!==4)abrirEtapa(3);}
 function alternarDemonstracao(){if(comCapa)mostrarDemoProjeto();else mostrarCapaProjeto();}
