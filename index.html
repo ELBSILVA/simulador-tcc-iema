@@ -340,10 +340,54 @@ body.principalCheia[data-guia="pc"] #guiaProximos{overflow:auto}
 #catalogoFun button:hover{background:#3179df}#catalogoLista{overflow:auto;display:grid;gap:6px;align-content:start}
 #colaCatalogo{position:fixed;z-index:49;right:12px;top:60px;width:290px;max-width:90vw;background:#1b2330;color:white;border:1px solid #506f96;border-radius:10px;padding:14px;box-shadow:0 6px 24px #0008;font:14px/1.5 Segoe UI,Arial}
 #colaCatalogo button{float:right;padding:3px 8px}#colaCatalogo strong{display:block;color:#a7c8ff;padding-right:25px}#colaCatalogo p{margin:10px 0 0}
-#catalogoLista .resultadoFun{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}#catalogoLista .resultadoFun strong{flex:1;min-width:0}#catalogoLista .resultadoFun span{flex-basis:100%;font-size:12px;font-weight:400;line-height:1.4;color:#cbd6e6}#catalogoLista .melhorFun{font-size:10px;color:#a7c8ff;font-weight:600}#catalogoLista .resultadoFun:first-child:has(.melhorFun){border-color:#77aaff;background:#29446a}</style>
+#catalogoLista .resultadoFun{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}#catalogoLista .resultadoFun strong{flex:1;min-width:0}#catalogoLista .resultadoFun span{flex-basis:100%;font-size:12px;font-weight:400;line-height:1.4;color:#cbd6e6}#catalogoLista .melhorFun{font-size:10px;color:#a7c8ff;font-weight:600}#catalogoLista .resultadoFun:first-child:has(.melhorFun){border-color:#77aaff;background:#29446a}
+/* Interface responsiva do apresentador: painéis recolhíveis em telas compactas. */
+#bMenuMovel,#bInfoMovel{display:none}
+@media(max-width:1000px){
+body:not(.proj):not(.principalCheia) #lado,body:not(.proj):not(.principalCheia) #dir{display:none;position:fixed;top:0;bottom:0;width:min(330px,90vw);z-index:90;background:#171d27;padding:12px;overflow:auto;box-shadow:0 0 35px #0009}
+body:not(.proj):not(.principalCheia).movelMenu #lado{display:flex}
+body:not(.proj):not(.principalCheia).movelInfo #dir{display:flex}
+body:not(.proj):not(.principalCheia) #palco,body:not(.proj):not(.principalCheia) #abertura,body:not(.proj):not(.principalCheia) #apres{left:0!important;right:0!important;top:54px!important;bottom:82px!important}
+body:not(.proj):not(.principalCheia) #topoProt{left:0;right:0;height:54px;gap:4px;padding:5px;overflow-x:auto;justify-content:flex-start}
+body:not(.proj):not(.principalCheia) #bMenuMovel,body:not(.proj):not(.principalCheia) #bInfoMovel{display:inline-block;flex:none}
+body:not(.proj) #topoProt button{white-space:nowrap;font-size:11px;padding:8px;flex:none}
+body:not(.proj):not(.principalCheia) #barraDemonstracao{left:0;right:0;height:82px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr);gap:5px;padding:6px}
+#barraDemonstracao .barraBotoes button{font-size:10px}
+#lado .topo{padding:10px}
+#fecharPainelMovel{display:block!important}
+#dir #fecharInfoMovel{display:block!important}
+body:not(.proj) #catalogoFun{top:8px;bottom:8px;width:96vw;padding:12px}
+body:not(.proj) #colaCatalogo{top:auto;bottom:90px;right:8px;max-width:calc(100vw - 16px)}
+body.principalCheia #topoProt{height:54px;justify-content:flex-start;overflow-x:auto;gap:4px}
+body.principalCheia #palco{top:54px!important;left:0!important;right:0!important;bottom:0!important}
+body.principalCheia.colaAberta #palco,body.principalCheia.guiaAberto #palco{bottom:clamp(130px,30dvh,240px)!important}
+body.principalCheia.colaAberta.guiaAberto #palco{bottom:clamp(170px,39dvh,320px)!important}
+body.principalCheia #guiaRapido,body.principalCheia #guiaDetalhe{top:auto!important;bottom:6px!important;height:calc(clamp(130px,30dvh,240px) - 12px)!important;left:6px!important;right:6px!important;width:auto!important;display:none!important}
+body.principalCheia.guiaAberto #guiaRapido{display:block!important}
+body.principalCheia.colaAberta #guiaDetalhe{display:block!important}
+body.principalCheia.guiaAberto.colaAberta #guiaRapido{bottom:calc(clamp(130px,30dvh,240px) + 4px)!important;height:calc(clamp(170px,39dvh,320px) - clamp(130px,30dvh,240px) - 10px)!important;padding:6px;overflow:auto}
+body.principalCheia #guiaProximos{border-left:0;padding:6px 0 0;border-top:1px solid #43536a;margin-top:6px}
+body.principalCheia #guiaDetalhe p{font-size:12px;margin:4px 0}
+body.principalCheia #guiaDetalhe h3,body.principalCheia #guiaDetalhe h4{display:block;font-size:12px;margin:4px 0}
+body:not(.proj) #abertura .tri{gap:4px}
+body:not(.proj) #abertura .tri .lg{padding:4px;min-width:0}
+body:not(.proj) #abertura .tri .lg span{font-size:12px;text-align:center}
+}
+@media(max-width:600px) and (orientation:portrait){
+body:not(.proj) #abertura{gap:12px}
+body:not(.proj) #abertura .tri{flex-direction:column;gap:8px}
+body:not(.proj) #abertura .tri .lg{width:90%;flex:none}
+body:not(.proj) #abertura .tri .lg img{max-height:9dvh}
+body:not(.proj) #abertura .tri i{display:none}
+body:not(.proj) #abertura .ie{height:9dvh}
+body:not(.proj) #abertura .rod{font-size:12px}
+body:not(.proj) #abertura .rod b{font-size:14px}
+}
+@media(max-height:450px) and (max-width:1000px){body:not(.proj):not(.principalCheia) #barraDemonstracao{height:58px}body:not(.proj):not(.principalCheia) #palco,body:not(.proj):not(.principalCheia) #abertura{bottom:58px!important}#barraDemonstracao .barraGrupo{grid-template-rows:12px 30px}#barraDemonstracao .barraBotoes button{height:30px}}
+</style>
 </head>
 <body>
-<aside id="lado">
+<aside id="lado"><button id="fecharPainelMovel" class="acao" style="display:none" onclick="painelMovel('Menu',false)">✕ Fechar menu</button>
   <div class="topo"><img src="logo_iema.png" alt="IEMA"><div><b>Simulador TCC 2026</b><small>IEMA Pleno Coroatá · Apresentador</small></div></div>
   <div class="rolo">
     <button class="acao" id="bAbert" onclick="abertura(true)">⌂ Voltar à abertura dos três projetos</button>
@@ -367,7 +411,7 @@ body.principalCheia[data-guia="pc"] #guiaProximos{overflow:auto}
   </div>
   <div class="base"><div class="atalhosProj"><button id="atalhoProj" onclick="abrirEtapa(2)" title="Controles da projeção">▣ Projeção</button><button id="atalhoFull" onclick="plateiaCheia()" disabled title="Tela cheia somente na segunda tela">⛶ Tela cheia</button></div><button class="acao" onclick="cmd({cmd:'recarregar'})">↻ Recarregar aplicativo</button><div class="ver">F8 encerra · senha de teste 1234 · <span id="ver"></span></div></div>
 </aside>
-<div id="topoProt"><button id="bCheiaPrincipal" type="button" onclick="cheiaPrincipal()" disabled>⛶ Tela cheia</button><button id="bGuiaToggle" type="button" aria-expanded="false" aria-controls="guiaRapido" onclick="alternarGuia()">☰ Botões</button><button id="bColaToggle" type="button" aria-expanded="false" aria-controls="guiaDetalhe" onclick="definirCola(!document.body.classList.contains('colaAberta'))">▤ Cola das telas</button><button id="bCatalogoTopo" type="button" onclick="abrirCatalogo()">⌕ Funcionalidades</button><button id="bVoltarMenu" type="button" onclick="voltarMenuPrincipal()">← Voltar para o menu</button></div><main id="palco"></main><section id="catalogoFun" hidden><header><strong>Funcionalidades</strong><button onclick="fecharCatalogo()">✕ Fechar</button></header><div id="catalogoProjeto"></div><div class="buscaFun"><input id="buscaFuncao" type="search" placeholder="Pesquisar número, nome ou descrição..." oninput="listarCatalogo()"><button onclick="listarCatalogo()">Pesquisar</button></div><div id="catalogoLista"></div></section><aside id="colaCatalogo" hidden><button onclick="document.getElementById('colaCatalogo').hidden=true">✕</button><strong id="colaCatalogoTitulo"></strong><p id="colaCatalogoTexto"></p></aside><aside id="guiaRapido" aria-label="Roteiro e navegação rápida"><h3>Botões de navegação rápida</h3><div id="guiaPerfis"></div><div id="guiaTelas"></div></aside><aside id="guiaDetalhe" aria-live="polite"><h3>Cola da tela atual</h3><div id="guiaTitulo"></div><p id="guiaTexto"></p><h4>O que mostrar agora</h4><p id="guiaAcao"></p><div id="guiaProximos"><h4>Próximos passos — clique para abrir</h4><ol id="guiaPassos"></ol></div></aside><div id="ajudaCheia" hidden><div class="fsCard"><strong>Preparar segunda tela</strong><p>Ative a tela cheia para ocultar a barra de endereços e os menus do navegador.</p><button type="button" onclick="entrarTelaCheia(true)">⛶ Entrar em tela cheia</button><small>Se necessário, pressione F11 nesta janela.</small></div></div>
+<div id="topoProt"><button id="bMenuMovel" type="button" onclick="painelMovel('Menu')">☰ Menu</button><button id="bInfoMovel" type="button" onclick="painelMovel('Info')">▤ Apoio</button><button id="bCheiaPrincipal" type="button" onclick="cheiaPrincipal()" disabled>⛶ Tela cheia</button><button id="bGuiaToggle" type="button" aria-expanded="false" aria-controls="guiaRapido" onclick="alternarGuia()">☰ Botões</button><button id="bColaToggle" type="button" aria-expanded="false" aria-controls="guiaDetalhe" onclick="definirCola(!document.body.classList.contains('colaAberta'))">▤ Cola das telas</button><button id="bCatalogoTopo" type="button" onclick="abrirCatalogo()">⌕ Funcionalidades</button><button id="bVoltarMenu" type="button" onclick="voltarMenuPrincipal()">← Voltar para o menu</button></div><main id="palco"></main><section id="catalogoFun" hidden><header><strong>Funcionalidades</strong><button onclick="fecharCatalogo()">✕ Fechar</button></header><div id="catalogoProjeto"></div><div class="buscaFun"><input id="buscaFuncao" type="search" placeholder="Pesquisar número, nome ou descrição..." oninput="listarCatalogo()"><button onclick="listarCatalogo()">Pesquisar</button></div><div id="catalogoLista"></div></section><aside id="colaCatalogo" hidden><button onclick="document.getElementById('colaCatalogo').hidden=true">✕</button><strong id="colaCatalogoTitulo"></strong><p id="colaCatalogoTexto"></p></aside><aside id="guiaRapido" aria-label="Roteiro e navegação rápida"><h3>Botões de navegação rápida</h3><div id="guiaPerfis"></div><div id="guiaTelas"></div></aside><aside id="guiaDetalhe" aria-live="polite"><h3>Cola da tela atual</h3><div id="guiaTitulo"></div><p id="guiaTexto"></p><h4>O que mostrar agora</h4><p id="guiaAcao"></p><div id="guiaProximos"><h4>Próximos passos — clique para abrir</h4><ol id="guiaPassos"></ol></div></aside><div id="ajudaCheia" hidden><div class="fsCard"><strong>Preparar segunda tela</strong><p>Ative a tela cheia para ocultar a barra de endereços e os menus do navegador.</p><button type="button" onclick="entrarTelaCheia(true)">⛶ Entrar em tela cheia</button><small>Se necessário, pressione F11 nesta janela.</small></div></div>
 <div id="barraDemonstracao" role="toolbar" aria-label="Controles da demonstração">
  <div class="barraGrupo"><span>Exibição na 2ª tela</span><div class="barraBotoes"><button id="bCapaProjeto" onclick="mostrarCapaProjeto()" disabled>▧ Capa</button><button id="bDemoProjeto" onclick="mostrarDemoProjeto()" disabled>▶ Protótipo</button></div></div>
  <div class="barraGrupo"><span>Orientação da 2ª tela</span><div class="barraBotoes" role="group" aria-label="Orientação da segunda tela"><button type="button" data-orientacao="retrato" aria-pressed="true" onclick="definirOrientacao('retrato')">▯ Retrato</button><button type="button" data-orientacao="paisagem" aria-pressed="false" onclick="definirOrientacao('paisagem')">▭ Paisagem</button></div></div>
@@ -399,6 +443,8 @@ body.principalCheia[data-guia="pc"] #guiaProximos{overflow:auto}
 <script>
 const BUILD = '__BUILD__', DATA = '__DATA__';
 const PROJ = new URLSearchParams(location.search).has('projecao');
+function painelMovel(tipo,on){if(PROJ)return;const cls='movel'+tipo,ativo=on??!document.body.classList.contains(cls);document.body.classList.remove('movelMenu','movelInfo');if(ativo)document.body.classList.add(cls);requestAnimationFrame(()=>ajustar(false));}
+
 if (PROJ) document.body.classList.add('proj');
 const DISP = {
   organiza:  {tipo:'cel', w:390,  h:844, src:'organiza/index.html', rot:'IEMA Organiza – aplicativo para celular'},
@@ -461,7 +507,7 @@ function moldura(k, miolo) {
   const d = DISP[k];
   return `<div class="moldura"><div class="tela" style="width:${d.w}px;height:${d.h}px">${d.tipo==='cel'?'<div class="sb"><span class="hr"></span><div class="ilha"></div><span class="ic">▂▄▆ <span class="bat"><i></i></span></span></div>':''}${miolo}</div></div>${d.tipo==='mon'?'<div class="pe"></div><div class="base"></div>':''}`;
 }
-const fonte = k => { const [u, h] = DISP[k].src.split('#'); return location.protocol.startsWith('http') ? u + '?v=20261127h-' + Math.floor(Date.now() / 60000) + (h ? '#' + h : '') : DISP[k].src; };
+const fonte = k => { const [u, h] = DISP[k].src.split('#'); return location.protocol.startsWith('http') ? u + '?v=20261128a-' + Math.floor(Date.now() / 60000) + (h ? '#' + h : '') : DISP[k].src; };
 const altApp = k => DISP[k].tipo === 'cel' ? DISP[k].h - 40 : DISP[k].h;
 function criar(k) {
   const d = DISP[k], el = document.createElement('div');
@@ -593,7 +639,7 @@ async function projetar() {
     if ('getScreenDetails' in window) { const sd = await window.getScreenDetails(); const outra = sd.screens.find(s => s !== sd.currentScreen);
       if (outra) feat = `popup,fullscreen=yes,left=${outra.left},top=${outra.top},width=${outra.width},height=${outra.height}`; }
   } catch (e) {}
-  projecao = window.open(location.href.split('?')[0].split('#')[0] + '?projecao&v=20261127h', 'tcc_projecao', feat);
+  projecao = window.open(location.href.split('?')[0].split('#')[0] + '?projecao&v=20261128a', 'tcc_projecao', feat);
   if (!projecao) { alert('O navegador bloqueou a janela. Permita pop-ups para este arquivo e tente de novo.'); return; }
   // O palco principal permanece ativo; a plateia não executa aplicativos.
   document.body.classList.add('apresentando'); marcaCapa(); mostrarPalco(); enviarEstadoPlateia(); pedirEspelho();
