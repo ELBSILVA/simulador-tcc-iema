@@ -723,7 +723,7 @@ const li=document.createElement('li'),r=document.createElement('button');r.type=
 const at=ol.querySelector('.atual');if(at)setTimeout(()=>at.scrollIntoView({block:'nearest'}),0);}
 
 let guiaAssinatura='';
-function atualizarGuia(){if(PROJ||!document.body.classList.contains('principalCheia'))return;const {app:a,modo:m,info:i}=EST;document.body.dataset.guia=retrato(chave())?'cel':'pc';const emDisp=a==='ecofood'&&m!=='sistema',t=emDisp?m:(i?.tela||''),nav=i?.menu||[],perfis=i?.perfis||[];const sig=JSON.stringify([a,m,i?.perfil,t,nav,perfis]);if(sig===guiaAssinatura)return;guiaAssinatura=sig;
+function atualizarGuia(){if(PROJ||!document.body.classList.contains('principalCheia'))return;const {app:a,modo:m,info:i}=EST;document.body.dataset.guia='cel';const emDisp=a==='ecofood'&&m!=='sistema',t=emDisp?m:(i?.tela||''),nav=i?.menu||[],perfis=i?.perfis||[];const sig=JSON.stringify([a,m,i?.perfil,t,nav,perfis]);if(sig===guiaAssinatura)return;guiaAssinatura=sig;
 const P=document.getElementById('guiaPerfis'),T=document.getElementById('guiaTelas');P.replaceChildren();T.replaceChildren();
 function titulo(el,txt){const h=document.createElement('h4');h.textContent=txt;el.append(h);}
 function botao(el,txt,on,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on));b.onclick=fn;el.append(b);}
