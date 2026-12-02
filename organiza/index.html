@@ -911,5 +911,53 @@ if (me() && me().perfil === 'aluno') setTimeout(() => verificarLembretes(me(), f
  setInterval(agenda,1000);
 })();
 </script>
+<script>
+/* ===== Lista suspensa desenhada na página (só dentro do simulador): assim a lista aberta aparece também na 2ª tela ===== */
+(function () {
+  if (window.parent === window) return;
+  let aberto = null;
+  const fechar = () => { if (aberto) { aberto.box.remove(); aberto = null; } };
+  function abrir(sel) {
+    fechar();
+    const r = sel.getBoundingClientRect(), box = document.createElement('div');
+    box.setAttribute('data-sim-lista', '');
+    const baixo = innerHeight - r.bottom - 8, cima = r.top - 8, paraCima = baixo < 220 && cima > baixo;
+    const alt = Math.max(120, Math.min(340, paraCima ? cima : baixo));
+    box.style.cssText = `position:fixed;z-index:2147483646;left:${Math.max(4, Math.min(r.left, innerWidth - Math.max(r.width, 180) - 4))}px;width:${Math.max(r.width, 180)}px;max-height:${alt}px;${paraCima ? 'bottom:' + (innerHeight - r.top + 3) : 'top:' + (r.bottom + 3)}px;overflow-y:auto;background:#fff;color:#1f2933;border:1px solid #9aa5b1;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);font:15px/1.3 system-ui,'Segoe UI',Arial,sans-serif;padding:4px 0;box-sizing:border-box;text-align:left`;
+    [...sel.options].forEach((o, i) => {
+      const it = document.createElement('div');
+      it.textContent = o.text || ' ';
+      const marc = i === sel.selectedIndex;
+      it.style.cssText = `padding:9px 14px;cursor:${o.disabled ? 'default' : 'pointer'};white-space:normal;${o.disabled ? 'color:#9aa5b1;' : ''}${marc ? 'background:#e7efff;font-weight:600;' : ''}`;
+      if (!o.disabled) {
+        it.addEventListener('mouseenter', () => { it.style.background = '#2f6fdd'; it.style.color = '#fff'; });
+        it.addEventListener('mouseleave', () => { it.style.background = marc ? '#e7efff' : ''; it.style.color = ''; });
+        it.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+        it.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fechar();
+          if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+          sel.focus(); });
+      }
+      box.appendChild(it);
+      if (marc) setTimeout(() => { box.scrollTop = Math.max(0, it.offsetTop - alt / 2); }, 0);
+    });
+    document.body.appendChild(box);
+    aberto = { sel, box };
+  }
+  const deSelect = e => { const s = e.target && e.target.closest ? e.target.closest('select') : null; return s && !s.disabled && !s.multiple && !(s.size > 1) ? s : null; };
+  document.addEventListener('mousedown', e => {
+    const s = deSelect(e);
+    if (s) { e.preventDefault(); if (aberto && aberto.sel === s) fechar(); else { s.focus(); abrir(s); } return; }
+    if (aberto && !aberto.box.contains(e.target)) fechar();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (!aberto) { const s = deSelect(e); if (s && (e.key === ' ' || e.key === 'Enter' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); abrir(s); } return; }
+    if (e.key === 'Escape' || e.key === 'Tab') { fechar(); }
+  }, true);
+  document.addEventListener('scroll', e => { if (aberto && !aberto.box.contains(e.target)) fechar(); }, true);
+  window.addEventListener('resize', fechar);
+  window.addEventListener('blur', fechar);
+  new MutationObserver(() => { if (aberto && !document.body.contains(aberto.sel)) fechar(); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
