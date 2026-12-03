@@ -577,7 +577,7 @@ window.addEventListener('message',e=>{
   if('simCapa' in d){capaNaPlateia(d.simCapa);return;}
   return;
  }
- if(d.simPronta&&projecao&&e.source===projecao){enviarEstadoPlateia();pedirEspelho();cronoMostra();plateiaCheia();return;} if(d.simNeedMirror&&projecao&&e.source===projecao){pedirEspelho();return;} if(typeof d.simFullStatus==='boolean'&&projecao&&e.source===projecao){const s=document.querySelector('#projStatus span');if(s)s.textContent=d.simFullStatus?'Segunda tela em tela cheia':'Segunda tela aberta · ativar tela cheia';return;}
+ if(d.simPronta&&projecao&&e.source===projecao){enviarEstadoPlateia();pedirEspelho();cronoMostra();plateiaCheia();return;} if(d.simNeedMirror&&projecao&&e.source===projecao){pedirEspelho();return;} if(typeof d.simFullStatus==='boolean'&&projecao&&e.source===projecao){plateiaEmCheia=d.simFullStatus;const s=document.querySelector('#projStatus span');if(s)s.textContent=d.simFullStatus?'Segunda tela em tela cheia':'Segunda tela aberta · ativar tela cheia';return;}
  if(d.ecofood==='abrir'&&e.source===frameDe(chave())&&DISP[d.modo]){executar({cmd:'modo',modo:d.modo});return;}
  if(d.simTela&&Object.values(criados).some(el=>el?.querySelector('iframe')?.contentWindow===e.source)){const k=Object.keys(criados).find(k=>criados[k]?.querySelector('iframe')?.contentWindow===e.source);if(projecao&&!projecao.closed&&k===chave())projecao.postMessage({simMirror:{k,t:d.simTela}},'*');return;}
  if(d.simInfo){for(const k of ['organiza','stocktech','ecofood'])if(e.source===frameDe(k)){if(k==='organiza'&&Array.isArray(d.simInfo.menu))d.simInfo.menu=d.simInfo.menu.filter(n=>!['localizarProfessor','horarioGeral'].includes(n[0]));INFO[k]=d.simInfo;if(k===app){avisaControle();completarPasso(k,d.simInfo);completarFuncao(k,d.simInfo);}} }
@@ -740,8 +740,8 @@ preencherPassos(a,m,i,t);if(funcaoSelecionada?.a===a&&(funcaoPendente||funcaoSel
 function definirGuia(on){if(PROJ)return;document.body.classList.toggle('guiaAberto',!!on);const b=document.getElementById('bGuiaToggle');b.textContent=on?'✕ Ocultar botões':'☰ Botões';b.setAttribute('aria-expanded',String(!!on));if(on){guiaAssinatura='';atualizarGuia();}requestAnimationFrame(()=>ajustar(false));}
 function alternarGuia(){definirGuia(!document.body.classList.contains('guiaAberto'));}
 function definirCola(on,salvar=true){if(PROJ)return;if(salvar){colaPreferida=!!on;try{localStorage.setItem('sim_cola',on?'1':'0');}catch(e){}}document.body.classList.toggle('colaAberta',!!on);const b=document.getElementById('bColaToggle');b.textContent=on?'✕ Ocultar cola':'▤ Cola das telas';b.setAttribute('aria-expanded',String(!!on));if(on){guiaAssinatura='';atualizarGuia();}requestAnimationFrame(()=>ajustar(false));}
-let principalFullNativo=false;
-function cheiaPrincipal(){if(PROJ||geral)return;document.body.classList.add('principalCheia');definirGuia(true);definirCola(true,false);atualizarTopoDemo();fecharCatalogo();guiaAssinatura='';atualizarGuia();requestAnimationFrame(()=>ajustar(false));if(!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{principalFullNativo=true;}).catch(()=>{});}}
+let principalFullNativo=false,plateiaEmCheia=false;
+function cheiaPrincipal(semNativo){if(PROJ||geral)return;document.body.classList.add('principalCheia');definirGuia(true);definirCola(true,false);atualizarTopoDemo();fecharCatalogo();guiaAssinatura='';atualizarGuia();requestAnimationFrame(()=>ajustar(false));if(!semNativo&&!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{principalFullNativo=true;}).catch(()=>{});}}
 function voltarMenuPrincipal(){if(PROJ)return;document.body.classList.remove('principalCheia');fecharCatalogo();definirGuia(false);definirCola(false,false);principalFullNativo=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});requestAnimationFrame(()=>ajustar(false));}
 document.addEventListener('fullscreenchange',()=>{if(!PROJ&&document.body.classList.contains('principalCheia')&&document.fullscreenElement)principalFullNativo=true;else if(!PROJ&&principalFullNativo&&!document.fullscreenElement)voltarMenuPrincipal();});
 document.addEventListener('keydown',e=>{if(!PROJ&&e.key==='Escape'&&document.body.classList.contains('principalCheia'))voltarMenuPrincipal();});
@@ -786,7 +786,7 @@ function cronoMostra() {
   document.getElementById('decor').textContent = hhmmss(cT);
   if (projecao && !projecao.closed) projecao.postMessage({ simTempo: { rest, tot, dec: cT, vis: cI !== null || cT > 0 } }, '*');
 }
-function cronoIni() { plateiaCheia(); if (!cI) { cI = setInterval(() => { cT++; cronoMostra(); }, 1000); cronoMostra(); } }
+function cronoIni() { const temPlateia = projecao && !projecao.closed; if (temPlateia && !plateiaEmCheia) plateiaCheia(); if (!geral && !PROJ) cheiaPrincipal(temPlateia && !plateiaEmCheia); if (!cI) { cI = setInterval(() => { cT++; cronoMostra(); }, 1000); cronoMostra(); } }
 function cronoPausa() { clearInterval(cI); cI = null; cronoMostra(); }
 function cronoZera() { clearInterval(cI); cI = null; cT = 0; cronoMostra(); }
 /* relógio digital de 7 segmentos (desenhado, funciona sem internet) */
