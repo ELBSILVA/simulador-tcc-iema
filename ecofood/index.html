@@ -1243,8 +1243,5 @@ window.addEventListener('hashchange', () => render());
   new MutationObserver(() => { if (aberto && !document.body.contains(aberto.sel)) fechar(); }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script>
-/* simulador: repassa 1/2/3, Enter, I e Shift+I para o apresentador quando não está digitando em um campo */
-(function(){if(window.parent===window)return;document.addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;var t=e.target,tag=(t&&t.tagName)||'';if(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)||(t&&t.isContentEditable))return;if(document.querySelector('[data-sim-lista]'))return;var k=e.key;if(['1','2','3','Enter','i','I'].indexOf(k)<0)return;try{window.parent.postMessage({simTecla:{k:k,s:e.shiftKey}},'*');}catch(x){}e.preventDefault();},true);})();
-</script></body>
+</body>
 </html>
