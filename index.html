@@ -791,7 +791,7 @@ function cronoMostra() {
   document.getElementById('decor').textContent = hhmmss(cT);
   if (projecao && !projecao.closed) projecao.postMessage({ simTempo: { rest, tot, dec: cT, vis: cI !== null || cT > 0 } }, '*');
 }
-function cronoIni() { const temPlateia = projecao && !projecao.closed; if (temPlateia && !plateiaEmCheia) plateiaCheia(); if (!geral && !PROJ) cheiaPrincipal(temPlateia && !plateiaEmCheia); if (!cI) { cI = setInterval(() => { cT++; cronoMostra(); }, 1000); cronoMostra(); } }
+function cronoIni() { if (!cI) { cI = setInterval(() => { cT++; cronoMostra(); }, 1000); cronoMostra(); } }
 function cronoPausa() { clearInterval(cI); cI = null; cronoMostra(); }
 function cronoZera() { clearInterval(cI); cI = null; cT = 0; cronoMostra(); }
 /* relógio digital de 7 segmentos (desenhado, funciona sem internet) */
